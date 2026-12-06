@@ -260,8 +260,56 @@ class MLP:
         h = (X @ self.W1 + self.b1).relu()
         return h @ self.W2 + self.b2
 
+def cross_entropy(logits, targets):
+    """Mean cross-entropy for class indices.
 
-def run_mlp(steps=1000, lr=0.05):
+    logits:  Tensor of shape (N, C)
+    targets: 1d array-like of int labels, shape (N,)
+
+    Uses a fused log-softmax + NLL backward:
+        dL/dlogits = (softmax(logits) - one_hot(targets)) / N
+    so we never build an unstable separate softmax graph.
+    """
+    targets = np.asarray(targets, dtype=np.int64)
+    if logits.data.ndim != 2:
+        raise ValueError("logits must have shape (N, C)")
+    if targets.shape != (logits.data.shape[0],):
+        raise ValueError("targets must have shape (N,)")
+
+    x = logits.data
+    # stable log-softmax
+    x_max = x.max(axis=1, keepdims=True)
+    # remove the max to avoid overflow
+    shifted = x - x_max
+    exp = np.exp(shifted)
+    # normalize the exp to avoid overflow
+    Z = exp.sum(axis=1, keepdims=True)
+    # compute the log probabilities
+    log_probs = shifted - np.log(Z)
+    # compute the negative log likelihood
+    nll = -log_probs[np.arange(targets.shape[0]), targets]
+    # compute the mean of the negative log likelihood
+    loss_val = nll.mean()
+
+    # create a Tensor for the loss
+    out = Tensor(loss_val, parents=(logits,), requires_grad=logits.requires_grad)
+    # compute the softmax probabilities
+    probs = exp / Z
+    # compute the gradient of the loss with respect to the logits
+
+    def backward():
+        if not logits.requires_grad:
+            return
+        grad = probs.copy()
+        grad[np.arange(targets.shape[0]), targets] -= 1.0
+        grad /= targets.shape[0]  # mean reduction
+        logits.grad += out.grad * grad
+    # set the backward function for the loss
+    out._backward = backward
+    return out
+
+
+def run_mlp(steps=201, lr=0.05):
     """Fit y = 2*x0 - x1 + 0.5. Loss should fall if autograd + SGD work."""
     rng = np.random.default_rng(0)
     X_np = rng.normal(size=(64, 2)).astype(np.float32)
@@ -285,6 +333,41 @@ def run_mlp(steps=1000, lr=0.05):
 
         if step % 50 == 0 or step == steps - 1:
             print(f"  step {step:3d}  loss={float(loss.data):.6f}")
+
+    return float(loss.data)
+
+
+def run_ce_mlp(steps=301, lr=0.1):
+    """3-way classification: blobs in 2D. CE loss down, accuracy up."""
+    rng = np.random.default_rng(1)
+    n_per = 40
+    centers = np.array([[2.0, 0.0], [-1.0, 1.5], [-1.0, -1.5]], dtype=np.float32)
+    Xs, ys = [], []
+    for c, center in enumerate(centers):
+        Xs.append(center + 0.45 * rng.normal(size=(n_per, 2)).astype(np.float32))
+        ys.append(np.full(n_per, c, dtype=np.int64))
+    X_np = np.concatenate(Xs, axis=0)
+    y_np = np.concatenate(ys, axis=0)
+
+    model = MLP(2, 16, 3, seed=1)
+    X = Tensor(X_np)
+
+    print("ce mlp smoke test (CE should fall, acc should rise)")
+    for step in range(steps):
+        for p in model.parameters():
+            p.zero_grad()
+
+        logits = model(X)
+        loss = cross_entropy(logits, y_np)
+        loss.backward()
+
+        for p in model.parameters():
+            p.data -= lr * p.grad
+
+        if step % 50 == 0 or step == steps - 1:
+            pred = np.argmax(logits.data, axis=1)
+            acc = (pred == y_np).mean()
+            print(f"  step {step:3d}  loss={float(loss.data):.6f}  acc={acc:.3f}")
 
     return float(loss.data)
 
@@ -407,4 +490,6 @@ if __name__ == "__main__":
     print(L.data, A.grad)
     print("--------------------------------")
     run_mlp()
+    print("--------------------------------")
+    run_ce_mlp()
 

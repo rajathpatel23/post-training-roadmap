@@ -38,6 +38,7 @@ impl Tape {
 }
 
 
+
 fn main() {
     let mut tape = Tape::new();
     // `a`, `b`, and `c` are indexes into `tape.nodes`.
