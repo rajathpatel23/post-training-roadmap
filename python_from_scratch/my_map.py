@@ -14,7 +14,7 @@ class LazyMap:
         return self
 
     def __next__(self):
-        return self.fn(next(self.iterable))
+        return self.fn(next(self.iterable)) 
 
 
 if __name__ == "__main__":
