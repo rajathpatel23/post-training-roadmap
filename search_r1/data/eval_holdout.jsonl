@@ -1,0 +1,3 @@
+{"example_id": "holdout_nox_harbor", "split": "holdout", "corpus": "holdout", "question": "What harbor is the builder of the Nox lantern from?", "gold": ["Veld", "harbor of Veld"], "hops": 2}
+{"example_id": "holdout_codex_guild", "split": "holdout", "corpus": "holdout", "question": "Which guild wrote the Codex of Glass?", "gold": ["Amber Quill", "the Amber Quill guild"], "hops": 1}
+{"example_id": "holdout_sable_metal", "split": "holdout", "corpus": "holdout", "question": "What metal is the tip of the Sable spear made from?", "gold": ["cold iron"], "hops": 2}

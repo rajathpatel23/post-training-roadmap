@@ -1,0 +1,1 @@
+{"example_id": "train_luma_city", "split": "train", "corpus": "luma", "question": "What city is the inventor of the Luma compass from?", "gold": ["Orin"], "hops": 2}

@@ -1,0 +1,63 @@
+{
+  "example_id": "holdout_codex_guild",
+  "adapter": "/Users/rajatpatel/work/post-training-roadmap/search_r1/experiments/grpo/adapter",
+  "reward": 1.0,
+  "parse_ok": true,
+  "extracted_answer": "Amber Quill",
+  "termination_reason": "answer",
+  "diagnostics": {
+    "normalized_prediction": "amber quill",
+    "normalized_gold": [
+      "amber quill",
+      "the amber quill guild"
+    ],
+    "termination_reason": "answer",
+    "search_count": 1,
+    "policy_span_count": 2,
+    "environment_span_count": 1
+  },
+  "trajectory": {
+    "terminated": true,
+    "termination_reason": "answer",
+    "full_text": "<|im_start|>system\nYou are Qwen, created by Alibaba Cloud. You are a helpful assistant.<|im_end|>\n<|im_start|>user\nAnswer the given question. You must conduct reasoning inside <think> and </think> first every time you get new information. After reasoning, if you find you lack some knowledge, you can call a search engine by <search> query </search> and it will return the top searched results between <information> and </information>. You can search as many times as you want. If you find no further external knowledge needed, you can directly provide the answer inside <answer> and </answer>, without detailed illustrations. For example, <answer> Beijing </answer>. Question: Which guild wrote the Codex of Glass?\n<|im_end|>\n<|im_start|>assistant\n<think>I need the guild that wrote the Codex of Glass.</think>\n<search>Codex of Glass</search>\n<information>\nDoc 1(Title: Codex of Glass) The Codex of Glass was written by the Amber Quill guild.\n</information>\n<think>The Codex of Glass was written by the Amber Quill guild.</think>\n<answer>Amber Quill</answer>\n",
+    "spans": [
+      {
+        "kind": "prompt",
+        "owner": "prompt",
+        "text": "<|im_start|>system\nYou are Qwen, created by Alibaba Cloud. You are a helpful assistant.<|im_end|>\n<|im_start|>user\nAnswer the given question. You must conduct reasoning inside <think> and </think> first every time you get new information. After reasoning, if you find you lack some knowledge, you can call a search engine by <search> query </search> and it will return the top searched results between <information> and </information>. You can search as many times as you want. If you find no further external knowledge needed, you can directly provide the answer inside <answer> and </answer>, without detailed illustrations. For example, <answer> Beijing </answer>. Question: Which guild wrote the Codex of Glass?\n<|im_end|>\n<|im_start|>assistant\n",
+        "meta": {}
+      },
+      {
+        "kind": "policy_action",
+        "owner": "policy",
+        "text": "<think>I need the guild that wrote the Codex of Glass.</think>\n<search>Codex of Glass</search>\n",
+        "meta": {
+          "action_index": 0
+        }
+      },
+      {
+        "kind": "information",
+        "owner": "environment",
+        "text": "<information>\nDoc 1(Title: Codex of Glass) The Codex of Glass was written by the Amber Quill guild.\n</information>\n",
+        "meta": {
+          "query": "Codex of Glass",
+          "doc_ids": [
+            "H3"
+          ],
+          "scores": [
+            3
+          ]
+        }
+      },
+      {
+        "kind": "policy_action",
+        "owner": "policy",
+        "text": "<think>The Codex of Glass was written by the Amber Quill guild.</think>\n<answer>Amber Quill</answer>\n",
+        "meta": {
+          "action_index": 1,
+          "extracted_answer": "Amber Quill"
+        }
+      }
+    ]
+  }
+}

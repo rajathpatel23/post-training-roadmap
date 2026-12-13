@@ -1,0 +1,66 @@
+{
+  "terminated": true,
+  "termination_reason": "answer",
+  "full_text": "Answer the given question. You must conduct reasoning inside <think> and </think> first every time you get new information. After reasoning, if you find you lack some knowledge, you can call a search engine by <search> query </search> and it will return the top searched results between <information> and </information>. You can search as many times as you want. If you find no further external knowledge needed, you can directly provide the answer inside <answer> and </answer>, without detailed illustrations. For example, <answer> Beijing </answer>. Question: What city is the inventor of the Luma compass from?\n<think>I need the inventor of the Luma compass, then that person's city.</think>\n<search>Luma compass inventor</search>\n<information>\nDoc 1(Title: Luma compass) The Luma compass was invented by Mira Vale.\n</information>\n<think>The inventor is Mira Vale. I still need Mira Vale's city.</think>\n<search>Mira Vale city</search>\n<information>\nDoc 1(Title: Mira Vale) Mira Vale is from the city of Orin.\n</information>\n<think>Mira Vale is from Orin, so the city is Orin.</think>\n<answer>Orin</answer>\n",
+  "spans": [
+    {
+      "kind": "prompt",
+      "owner": "prompt",
+      "text": "Answer the given question. You must conduct reasoning inside <think> and </think> first every time you get new information. After reasoning, if you find you lack some knowledge, you can call a search engine by <search> query </search> and it will return the top searched results between <information> and </information>. You can search as many times as you want. If you find no further external knowledge needed, you can directly provide the answer inside <answer> and </answer>, without detailed illustrations. For example, <answer> Beijing </answer>. Question: What city is the inventor of the Luma compass from?\n",
+      "meta": {}
+    },
+    {
+      "kind": "policy_action",
+      "owner": "policy",
+      "text": "<think>I need the inventor of the Luma compass, then that person's city.</think>\n<search>Luma compass inventor</search>\n",
+      "meta": {
+        "action_index": 0
+      }
+    },
+    {
+      "kind": "information",
+      "owner": "environment",
+      "text": "<information>\nDoc 1(Title: Luma compass) The Luma compass was invented by Mira Vale.\n</information>\n",
+      "meta": {
+        "query": "Luma compass inventor",
+        "doc_ids": [
+          "A"
+        ],
+        "scores": [
+          2
+        ]
+      }
+    },
+    {
+      "kind": "policy_action",
+      "owner": "policy",
+      "text": "<think>The inventor is Mira Vale. I still need Mira Vale's city.</think>\n<search>Mira Vale city</search>\n",
+      "meta": {
+        "action_index": 1
+      }
+    },
+    {
+      "kind": "information",
+      "owner": "environment",
+      "text": "<information>\nDoc 1(Title: Mira Vale) Mira Vale is from the city of Orin.\n</information>\n",
+      "meta": {
+        "query": "Mira Vale city",
+        "doc_ids": [
+          "B"
+        ],
+        "scores": [
+          3
+        ]
+      }
+    },
+    {
+      "kind": "policy_action",
+      "owner": "policy",
+      "text": "<think>Mira Vale is from Orin, so the city is Orin.</think>\n<answer>Orin</answer>\n",
+      "meta": {
+        "action_index": 2,
+        "extracted_answer": "Orin"
+      }
+    }
+  ]
+}

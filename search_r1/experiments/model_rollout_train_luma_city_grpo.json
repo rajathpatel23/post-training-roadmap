@@ -1,0 +1,84 @@
+{
+  "example_id": "train_luma_city",
+  "adapter": "/Users/rajatpatel/work/post-training-roadmap/search_r1/experiments/grpo/adapter",
+  "reward": 0.0,
+  "parse_ok": true,
+  "extracted_answer": "N/A",
+  "termination_reason": "answer",
+  "diagnostics": {
+    "normalized_prediction": "n/a",
+    "normalized_gold": [
+      "orin"
+    ],
+    "termination_reason": "answer",
+    "search_count": 2,
+    "policy_span_count": 3,
+    "environment_span_count": 2
+  },
+  "trajectory": {
+    "terminated": true,
+    "termination_reason": "answer",
+    "full_text": "<|im_start|>system\nYou are Qwen, created by Alibaba Cloud. You are a helpful assistant.<|im_end|>\n<|im_start|>user\nAnswer the given question. You must conduct reasoning inside <think> and </think> first every time you get new information. After reasoning, if you find you lack some knowledge, you can call a search engine by <search> query </search> and it will return the top searched results between <information> and </information>. You can search as many times as you want. If you find no further external knowledge needed, you can directly provide the answer inside <answer> and </answer>, without detailed illustrations. For example, <answer> Beijing </answer>. Question: What city is the inventor of the Luma compass from?\n<|im_end|>\n<|im_start|>assistant\n<think>I need the inventor of the Luma compass, then that person's city.</think>\n<search>Luma compass inventor</search>\n<information>\nDoc 1(Title: Luma compass) The Luma compass was invented by Mira Vale.\n</information>\n<think>The inventor is Mira Vale. I don't have enough information to determine Mira Vale's city yet. I also need her name.</think>\n<search>Mira Vale</search>\n<information>\nDoc 1(Title: Luma compass) The Luma compass was invented by Mira Vale.\n</information>\n<think>Mira Vale is Mira Vale. I still don't know her city.</think>\n<answer>N/A</answer>\n",
+    "spans": [
+      {
+        "kind": "prompt",
+        "owner": "prompt",
+        "text": "<|im_start|>system\nYou are Qwen, created by Alibaba Cloud. You are a helpful assistant.<|im_end|>\n<|im_start|>user\nAnswer the given question. You must conduct reasoning inside <think> and </think> first every time you get new information. After reasoning, if you find you lack some knowledge, you can call a search engine by <search> query </search> and it will return the top searched results between <information> and </information>. You can search as many times as you want. If you find no further external knowledge needed, you can directly provide the answer inside <answer> and </answer>, without detailed illustrations. For example, <answer> Beijing </answer>. Question: What city is the inventor of the Luma compass from?\n<|im_end|>\n<|im_start|>assistant\n",
+        "meta": {}
+      },
+      {
+        "kind": "policy_action",
+        "owner": "policy",
+        "text": "<think>I need the inventor of the Luma compass, then that person's city.</think>\n<search>Luma compass inventor</search>\n",
+        "meta": {
+          "action_index": 0
+        }
+      },
+      {
+        "kind": "information",
+        "owner": "environment",
+        "text": "<information>\nDoc 1(Title: Luma compass) The Luma compass was invented by Mira Vale.\n</information>\n",
+        "meta": {
+          "query": "Luma compass inventor",
+          "doc_ids": [
+            "A"
+          ],
+          "scores": [
+            2
+          ]
+        }
+      },
+      {
+        "kind": "policy_action",
+        "owner": "policy",
+        "text": "<think>The inventor is Mira Vale. I don't have enough information to determine Mira Vale's city yet. I also need her name.</think>\n<search>Mira Vale</search>\n",
+        "meta": {
+          "action_index": 1
+        }
+      },
+      {
+        "kind": "information",
+        "owner": "environment",
+        "text": "<information>\nDoc 1(Title: Luma compass) The Luma compass was invented by Mira Vale.\n</information>\n",
+        "meta": {
+          "query": "Mira Vale",
+          "doc_ids": [
+            "A"
+          ],
+          "scores": [
+            2
+          ]
+        }
+      },
+      {
+        "kind": "policy_action",
+        "owner": "policy",
+        "text": "<think>Mira Vale is Mira Vale. I still don't know her city.</think>\n<answer>N/A</answer>\n",
+        "meta": {
+          "action_index": 2,
+          "extracted_answer": "N/A"
+        }
+      }
+    ]
+  }
+}

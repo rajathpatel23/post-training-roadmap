@@ -1,0 +1,367 @@
+{
+  "n_tokens": 266,
+  "eligible_targets": 85,
+  "counts_by_owner": {
+    "prompt": 127,
+    "policy": 85,
+    "environment": 54
+  },
+  "spans": [
+    {
+      "i": 0,
+      "kind": "prompt",
+      "owner": "prompt",
+      "len": 615,
+      "preview": "Answer the given question. You must conduct reasoning inside <think> and </think> first every ti"
+    },
+    {
+      "i": 1,
+      "kind": "policy_action",
+      "owner": "policy",
+      "len": 120,
+      "preview": "<think>I need the inventor of the Luma compass, then that person's city.</think> <search>Luma co"
+    },
+    {
+      "i": 2,
+      "kind": "information",
+      "owner": "environment",
+      "len": 100,
+      "preview": "<information> Doc 1(Title: Luma compass) The Luma compass was invented by Mira Vale. </informati"
+    },
+    {
+      "i": 3,
+      "kind": "policy_action",
+      "owner": "policy",
+      "len": 105,
+      "preview": "<think>The inventor is Mira Vale. I still need Mira Vale's city.</think> <search>Mira Vale city<"
+    },
+    {
+      "i": 4,
+      "kind": "information",
+      "owner": "environment",
+      "len": 89,
+      "preview": "<information> Doc 1(Title: Mira Vale) Mira Vale is from the city of Orin. </information> "
+    },
+    {
+      "i": 5,
+      "kind": "policy_action",
+      "owner": "policy",
+      "len": 82,
+      "preview": "<think>Mira Vale is from Orin, so the city is Orin.</think> <answer>Orin</answer> "
+    }
+  ],
+  "token_window_147_185": [
+    {
+      "i": 147,
+      "token": "<",
+      "owner": "policy",
+      "kind": "policy_action",
+      "loss_target": true,
+      "hf_label": 27
+    },
+    {
+      "i": 148,
+      "token": "search",
+      "owner": "policy",
+      "kind": "policy_action",
+      "loss_target": true,
+      "hf_label": 1836
+    },
+    {
+      "i": 149,
+      "token": ">L",
+      "owner": "policy",
+      "kind": "policy_action",
+      "loss_target": true,
+      "hf_label": 55600
+    },
+    {
+      "i": 150,
+      "token": "uma",
+      "owner": "policy",
+      "kind": "policy_action",
+      "loss_target": true,
+      "hf_label": 13416
+    },
+    {
+      "i": 151,
+      "token": "Ġcompass",
+      "owner": "policy",
+      "kind": "policy_action",
+      "loss_target": true,
+      "hf_label": 23721
+    },
+    {
+      "i": 152,
+      "token": "Ġinventor",
+      "owner": "policy",
+      "kind": "policy_action",
+      "loss_target": true,
+      "hf_label": 70901
+    },
+    {
+      "i": 153,
+      "token": "</",
+      "owner": "policy",
+      "kind": "policy_action",
+      "loss_target": true,
+      "hf_label": 522
+    },
+    {
+      "i": 154,
+      "token": "search",
+      "owner": "policy",
+      "kind": "policy_action",
+      "loss_target": true,
+      "hf_label": 1836
+    },
+    {
+      "i": 155,
+      "token": ">Ċ",
+      "owner": "policy",
+      "kind": "policy_action",
+      "loss_target": true,
+      "hf_label": 397
+    },
+    {
+      "i": 156,
+      "token": "<",
+      "owner": "environment",
+      "kind": "information",
+      "loss_target": false,
+      "hf_label": -100
+    },
+    {
+      "i": 157,
+      "token": "information",
+      "owner": "environment",
+      "kind": "information",
+      "loss_target": false,
+      "hf_label": -100
+    },
+    {
+      "i": 158,
+      "token": ">Ċ",
+      "owner": "environment",
+      "kind": "information",
+      "loss_target": false,
+      "hf_label": -100
+    },
+    {
+      "i": 159,
+      "token": "Doc",
+      "owner": "environment",
+      "kind": "information",
+      "loss_target": false,
+      "hf_label": -100
+    },
+    {
+      "i": 160,
+      "token": "Ġ",
+      "owner": "environment",
+      "kind": "information",
+      "loss_target": false,
+      "hf_label": -100
+    },
+    {
+      "i": 161,
+      "token": "1",
+      "owner": "environment",
+      "kind": "information",
+      "loss_target": false,
+      "hf_label": -100
+    },
+    {
+      "i": 162,
+      "token": "(",
+      "owner": "environment",
+      "kind": "information",
+      "loss_target": false,
+      "hf_label": -100
+    },
+    {
+      "i": 163,
+      "token": "Title",
+      "owner": "environment",
+      "kind": "information",
+      "loss_target": false,
+      "hf_label": -100
+    },
+    {
+      "i": 164,
+      "token": ":",
+      "owner": "environment",
+      "kind": "information",
+      "loss_target": false,
+      "hf_label": -100
+    },
+    {
+      "i": 165,
+      "token": "ĠL",
+      "owner": "environment",
+      "kind": "information",
+      "loss_target": false,
+      "hf_label": -100
+    },
+    {
+      "i": 166,
+      "token": "uma",
+      "owner": "environment",
+      "kind": "information",
+      "loss_target": false,
+      "hf_label": -100
+    },
+    {
+      "i": 167,
+      "token": "Ġcompass",
+      "owner": "environment",
+      "kind": "information",
+      "loss_target": false,
+      "hf_label": -100
+    },
+    {
+      "i": 168,
+      "token": ")",
+      "owner": "environment",
+      "kind": "information",
+      "loss_target": false,
+      "hf_label": -100
+    },
+    {
+      "i": 169,
+      "token": "ĠThe",
+      "owner": "environment",
+      "kind": "information",
+      "loss_target": false,
+      "hf_label": -100
+    },
+    {
+      "i": 170,
+      "token": "ĠL",
+      "owner": "environment",
+      "kind": "information",
+      "loss_target": false,
+      "hf_label": -100
+    },
+    {
+      "i": 171,
+      "token": "uma",
+      "owner": "environment",
+      "kind": "information",
+      "loss_target": false,
+      "hf_label": -100
+    },
+    {
+      "i": 172,
+      "token": "Ġcompass",
+      "owner": "environment",
+      "kind": "information",
+      "loss_target": false,
+      "hf_label": -100
+    },
+    {
+      "i": 173,
+      "token": "Ġwas",
+      "owner": "environment",
+      "kind": "information",
+      "loss_target": false,
+      "hf_label": -100
+    },
+    {
+      "i": 174,
+      "token": "Ġinvented",
+      "owner": "environment",
+      "kind": "information",
+      "loss_target": false,
+      "hf_label": -100
+    },
+    {
+      "i": 175,
+      "token": "Ġby",
+      "owner": "environment",
+      "kind": "information",
+      "loss_target": false,
+      "hf_label": -100
+    },
+    {
+      "i": 176,
+      "token": "ĠM",
+      "owner": "environment",
+      "kind": "information",
+      "loss_target": false,
+      "hf_label": -100
+    },
+    {
+      "i": 177,
+      "token": "ira",
+      "owner": "environment",
+      "kind": "information",
+      "loss_target": false,
+      "hf_label": -100
+    },
+    {
+      "i": 178,
+      "token": "ĠVale",
+      "owner": "environment",
+      "kind": "information",
+      "loss_target": false,
+      "hf_label": -100
+    },
+    {
+      "i": 179,
+      "token": ".Ċ",
+      "owner": "environment",
+      "kind": "information",
+      "loss_target": false,
+      "hf_label": -100
+    },
+    {
+      "i": 180,
+      "token": "</",
+      "owner": "environment",
+      "kind": "information",
+      "loss_target": false,
+      "hf_label": -100
+    },
+    {
+      "i": 181,
+      "token": "information",
+      "owner": "environment",
+      "kind": "information",
+      "loss_target": false,
+      "hf_label": -100
+    },
+    {
+      "i": 182,
+      "token": ">Ċ",
+      "owner": "environment",
+      "kind": "information",
+      "loss_target": false,
+      "hf_label": -100
+    },
+    {
+      "i": 183,
+      "token": "<th",
+      "owner": "policy",
+      "kind": "policy_action",
+      "loss_target": true,
+      "hf_label": 13708
+    },
+    {
+      "i": 184,
+      "token": "ink",
+      "owner": "policy",
+      "kind": "policy_action",
+      "loss_target": true,
+      "hf_label": 766
+    },
+    {
+      "i": 185,
+      "token": ">The",
+      "owner": "policy",
+      "kind": "policy_action",
+      "loss_target": true,
+      "hf_label": 16357
+    }
+  ]
+}

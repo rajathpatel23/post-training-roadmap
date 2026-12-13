@@ -1,0 +1,85 @@
+{
+  "example_id": "holdout_nox_harbor",
+  "adapter": "/Users/rajatpatel/work/post-training-roadmap/search_r1/experiments/grpo/adapter",
+  "reward": 1.0,
+  "parse_ok": true,
+  "extracted_answer": "Veld",
+  "termination_reason": "answer",
+  "diagnostics": {
+    "normalized_prediction": "veld",
+    "normalized_gold": [
+      "veld",
+      "harbor of veld"
+    ],
+    "termination_reason": "answer",
+    "search_count": 2,
+    "policy_span_count": 3,
+    "environment_span_count": 2
+  },
+  "trajectory": {
+    "terminated": true,
+    "termination_reason": "answer",
+    "full_text": "<|im_start|>system\nYou are Qwen, created by Alibaba Cloud. You are a helpful assistant.<|im_end|>\n<|im_start|>user\nAnswer the given question. You must conduct reasoning inside <think> and </think> first every time you get new information. After reasoning, if you find you lack some knowledge, you can call a search engine by <search> query </search> and it will return the top searched results between <information> and </information>. You can search as many times as you want. If you find no further external knowledge needed, you can directly provide the answer inside <answer> and </answer>, without detailed illustrations. For example, <answer> Beijing </answer>. Question: What harbor is the builder of the Nox lantern from?\n<|im_end|>\n<|im_start|>assistant\n<think>I need the builder of the Nox lantern, then that person's harbor.</think>\n<search>Nox lantern</search>\n<information>\nDoc 1(Title: Nox lantern) The Nox lantern was built by Kael Thorn.\n</information>\n<think>The builder is Kael Thorn. I still need Kael Thorn's harbor.</think>\n<search>Kael Thorn harbor</search>\n<information>\nDoc 1(Title: Kael Thorn) Kael Thorn is from the harbor of Veld.\n</information>\n<think>Kael Thorn is from the harbor of Veld.</think>\n<answer>Veld</answer>\n",
+    "spans": [
+      {
+        "kind": "prompt",
+        "owner": "prompt",
+        "text": "<|im_start|>system\nYou are Qwen, created by Alibaba Cloud. You are a helpful assistant.<|im_end|>\n<|im_start|>user\nAnswer the given question. You must conduct reasoning inside <think> and </think> first every time you get new information. After reasoning, if you find you lack some knowledge, you can call a search engine by <search> query </search> and it will return the top searched results between <information> and </information>. You can search as many times as you want. If you find no further external knowledge needed, you can directly provide the answer inside <answer> and </answer>, without detailed illustrations. For example, <answer> Beijing </answer>. Question: What harbor is the builder of the Nox lantern from?\n<|im_end|>\n<|im_start|>assistant\n",
+        "meta": {}
+      },
+      {
+        "kind": "policy_action",
+        "owner": "policy",
+        "text": "<think>I need the builder of the Nox lantern, then that person's harbor.</think>\n<search>Nox lantern</search>\n",
+        "meta": {
+          "action_index": 0
+        }
+      },
+      {
+        "kind": "information",
+        "owner": "environment",
+        "text": "<information>\nDoc 1(Title: Nox lantern) The Nox lantern was built by Kael Thorn.\n</information>\n",
+        "meta": {
+          "query": "Nox lantern",
+          "doc_ids": [
+            "H1"
+          ],
+          "scores": [
+            2
+          ]
+        }
+      },
+      {
+        "kind": "policy_action",
+        "owner": "policy",
+        "text": "<think>The builder is Kael Thorn. I still need Kael Thorn's harbor.</think>\n<search>Kael Thorn harbor</search>\n",
+        "meta": {
+          "action_index": 1
+        }
+      },
+      {
+        "kind": "information",
+        "owner": "environment",
+        "text": "<information>\nDoc 1(Title: Kael Thorn) Kael Thorn is from the harbor of Veld.\n</information>\n",
+        "meta": {
+          "query": "Kael Thorn harbor",
+          "doc_ids": [
+            "H2"
+          ],
+          "scores": [
+            3
+          ]
+        }
+      },
+      {
+        "kind": "policy_action",
+        "owner": "policy",
+        "text": "<think>Kael Thorn is from the harbor of Veld.</think>\n<answer>Veld</answer>\n",
+        "meta": {
+          "action_index": 2,
+          "extracted_answer": "Veld"
+        }
+      }
+    ]
+  }
+}
