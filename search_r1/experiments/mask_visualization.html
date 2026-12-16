@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Search-R1 masking</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --ink: #0f172a;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --prompt: #64748b;
+    --policy: #16a34a;
+    --env: #ea580c;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+    background: var(--bg); color: var(--ink); line-height: 1.45;
+  }
+  header {
+    padding: 20px 24px 12px; border-bottom: 1px solid var(--line); background: var(--card);
+    position: sticky; top: 0; z-index: 5;
+  }
+  h1 { margin: 0 0 4px; font-size: 1.25rem; font-weight: 650; }
+  .sub { color: var(--muted); font-size: 0.88rem; margin: 0; }
+  main { max-width: 1180px; margin: 0 auto; padding: 20px 24px 80px; }
+  .stats { display: flex; gap: 10px; flex-wrap: wrap; margin: 14px 0 18px; }
+  .stat {
+    background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+    padding: 10px 14px; min-width: 120px;
+  }
+  .stat b { display: block; font-size: 1.15rem; }
+  .stat span { color: var(--muted); font-size: 0.75rem; }
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; font-size: 0.85rem; }
+  .swatch { width: 12px; height: 12px; border-radius: 3px; display: inline-block; margin-right: 6px; vertical-align: -1px; }
+  h2 { font-size: 0.95rem; margin: 22px 0 8px; }
+  .hint { color: var(--muted); font-size: 0.8rem; margin: 0 0 8px; }
+  .timeline {
+    position: relative; height: 56px; background: #eef2f7; border-radius: 8px;
+    overflow: hidden; border: 1px solid var(--line);
+  }
+  .sbar {
+    position: absolute; top: 0; bottom: 0; cursor: pointer;
+    border-right: 1px solid rgba(255,255,255,0.45);
+  }
+  .sbar:hover { filter: brightness(1.08); }
+  .sbar .slabel {
+    position: absolute; left: 6px; right: 6px; bottom: 6px;
+    color: #fff; font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.4);
+    pointer-events: none;
+  }
+  .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+  button {
+    border: 1px solid var(--line); background: var(--card); color: var(--ink);
+    border-radius: 8px; padding: 6px 10px; font-size: 0.8rem; cursor: pointer;
+  }
+  button.active, button:hover { border-color: #94a3b8; background: #f1f5f9; }
+  .strip {
+    display: flex; flex-wrap: wrap; gap: 3px; padding: 10px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+  }
+  .tok {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px; line-height: 1.2; color: #fff;
+    padding: 4px 5px; border-radius: 4px; cursor: pointer;
+    max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    border: 2px solid transparent;
+  }
+  .tok:hover { border-color: #0f172a; }
+  .tok.selected { border-color: #0f172a; outline: 2px solid #0f172a; outline-offset: 1px; }
+  .tok.hidden { display: none; }
+  .detail {
+    margin-top: 12px; background: var(--card); border: 1px solid var(--line);
+    border-radius: 10px; padding: 12px 14px; font-size: 0.88rem; min-height: 72px;
+  }
+  .detail code { background: #f1f5f9; padding: 1px 5px; border-radius: 4px; }
+  #tip {
+    position: fixed; pointer-events: none; z-index: 20;
+    background: #0f172a; color: #f8fafc; font-size: 12px;
+    padding: 8px 10px; border-radius: 8px; max-width: 320px;
+    display: none; box-shadow: 0 10px 30px rgba(15,23,42,0.25);
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 0.82rem; background: var(--card); }
+  th, td { border-bottom: 1px solid var(--line); padding: 7px 8px; text-align: left; }
+  th { color: var(--muted); font-weight: 600; }
+  .pipe {
+    background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+    padding: 12px 14px; font-family: ui-monospace, Menlo, monospace; font-size: 0.78rem;
+    white-space: pre-wrap; color: #334155;
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Search-R1 token masking</h1>
+  <p class="sub">Luma scripted rollout · hover a token for details · click to pin · filter by owner</p>
+</header>
+<main>
+  <div class="stats" id="stats"></div>
+  <div class="legend">
+    <span><span class="swatch" style="background:var(--prompt)"></span>prompt (no loss)</span>
+    <span><span class="swatch" style="background:var(--policy)"></span>policy (loss on)</span>
+    <span><span class="swatch" style="background:var(--env)"></span>environment (context only)</span>
+  </div>
+
+  <h2>Pipeline</h2>
+  <div class="pipe">rollout appends Spans (owner on each row)
+→ concat trajectory.text()
+→ tokenize full string once (char offset → owner)
+→ labels: policy = token id, else −100
+→ SFT / GRPO only train where label ≠ −100</div>
+
+  <h2>1. Spans (character width)</h2>
+  <p class="hint">Click a bar to show only that span’s tokens. Click again to show all.</p>
+  <div class="timeline" id="timeline"></div>
+  <table id="spanTable"></table>
+
+  <h2>2. Tokens</h2>
+  <p class="hint">Green tokens are trained. Orange is retrieved &lt;information&gt;. Gray is the prompt.</p>
+  <div class="toolbar">
+    <button data-filter="all" class="active">all</button>
+    <button data-filter="policy">policy only</button>
+    <button data-filter="environment">environment only</button>
+    <button data-filter="prompt">prompt only</button>
+    <button id="jumpEnv">jump to first information</button>
+  </div>
+  <div class="strip" id="strip"></div>
+  <div class="detail" id="detail">Click a token.</div>
+</main>
+<div id="tip"></div>
+<script type="application/json" id="data">{"n": 266, "nPolicy": 85, "nPrompt": 127, "nEnv": 54, "firstEnv": 156, "spans": [{"i": 0, "kind": "prompt", "owner": "prompt", "start": 0, "end": 615, "width": 615, "pctStart": 0.0, "pctWidth": 55.355535553555356}, {"i": 1, "kind": "policy_action", "owner": "policy", "start": 615, "end": 735, "width": 120, "pctStart": 55.355535553555356, "pctWidth": 10.801080108010801}, {"i": 2, "kind": "information", "owner": "environment", "start": 735, "end": 835, "width": 100, "pctStart": 66.15661566156615, "pctWidth": 9.000900090009}, {"i": 3, "kind": "policy_action", "owner": "policy", "start": 835, "end": 940, "width": 105, "pctStart": 75.15751575157516, "pctWidth": 9.450945094509452}, {"i": 4, "kind": "information", "owner": "environment", "start": 940, "end": 1029, "width": 89, "pctStart": 84.60846084608461, "pctWidth": 8.010801080108012}, {"i": 5, "kind": "policy_action", "owner": "policy", "start": 1029, "end": 1111, "width": 82, "pctStart": 92.61926192619262, "pctWidth": 7.380738073807381}], "tokens": [{"i": 0, "disp": "Answer", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 0, "ce": 6}, {"i": 1, "disp": " the", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 6, "ce": 10}, {"i": 2, "disp": " given", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 10, "ce": 16}, {"i": 3, "disp": " question", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 16, "ce": 25}, {"i": 4, "disp": ".", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 25, "ce": 26}, {"i": 5, "disp": " You", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 26, "ce": 30}, {"i": 6, "disp": " must", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 30, "ce": 35}, {"i": 7, "disp": " conduct", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 35, "ce": 43}, {"i": 8, "disp": " reasoning", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 43, "ce": 53}, {"i": 9, "disp": " inside", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 53, "ce": 60}, {"i": 10, "disp": " \u003c", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 60, "ce": 62}, {"i": 11, "disp": "think", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 62, "ce": 67}, {"i": 12, "disp": ">", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 67, "ce": 68}, {"i": 13, "disp": " and", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 68, "ce": 72}, {"i": 14, "disp": " \u003c/", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 72, "ce": 75}, {"i": 15, "disp": "think", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 75, "ce": 80}, {"i": 16, "disp": ">", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 80, "ce": 81}, {"i": 17, "disp": " first", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 81, "ce": 87}, {"i": 18, "disp": " every", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 87, "ce": 93}, {"i": 19, "disp": " time", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 93, "ce": 98}, {"i": 20, "disp": " you", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 98, "ce": 102}, {"i": 21, "disp": " get", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 102, "ce": 106}, {"i": 22, "disp": " new", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 106, "ce": 110}, {"i": 23, "disp": " information", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 110, "ce": 122}, {"i": 24, "disp": ".", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 122, "ce": 123}, {"i": 25, "disp": " After", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 123, "ce": 129}, {"i": 26, "disp": " reasoning", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 129, "ce": 139}, {"i": 27, "disp": ",", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 139, "ce": 140}, {"i": 28, "disp": " if", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 140, "ce": 143}, {"i": 29, "disp": " you", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 143, "ce": 147}, {"i": 30, "disp": " find", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 147, "ce": 152}, {"i": 31, "disp": " you", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 152, "ce": 156}, {"i": 32, "disp": " lack", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 156, "ce": 161}, {"i": 33, "disp": " some", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 161, "ce": 166}, {"i": 34, "disp": " knowledge", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 166, "ce": 176}, {"i": 35, "disp": ",", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 176, "ce": 177}, {"i": 36, "disp": " you", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 177, "ce": 181}, {"i": 37, "disp": " can", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 181, "ce": 185}, {"i": 38, "disp": " call", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 185, "ce": 190}, {"i": 39, "disp": " a", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 190, "ce": 192}, {"i": 40, "disp": " search", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 192, "ce": 199}, {"i": 41, "disp": " engine", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 199, "ce": 206}, {"i": 42, "disp": " by", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 206, "ce": 209}, {"i": 43, "disp": " \u003c", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 209, "ce": 211}, {"i": 44, "disp": "search", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 211, "ce": 217}, {"i": 45, "disp": ">", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 217, "ce": 218}, {"i": 46, "disp": " query", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 218, "ce": 224}, {"i": 47, "disp": " \u003c/", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 224, "ce": 227}, {"i": 48, "disp": "search", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 227, "ce": 233}, {"i": 49, "disp": ">", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 233, "ce": 234}, {"i": 50, "disp": " and", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 234, "ce": 238}, {"i": 51, "disp": " it", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 238, "ce": 241}, {"i": 52, "disp": " will", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 241, "ce": 246}, {"i": 53, "disp": " return", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 246, "ce": 253}, {"i": 54, "disp": " the", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 253, "ce": 257}, {"i": 55, "disp": " top", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 257, "ce": 261}, {"i": 56, "disp": " searched", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 261, "ce": 270}, {"i": 57, "disp": " results", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 270, "ce": 278}, {"i": 58, "disp": " between", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 278, "ce": 286}, {"i": 59, "disp": " \u003c", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 286, "ce": 288}, {"i": 60, "disp": "information", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 288, "ce": 299}, {"i": 61, "disp": ">", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 299, "ce": 300}, {"i": 62, "disp": " and", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 300, "ce": 304}, {"i": 63, "disp": " \u003c/", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 304, "ce": 307}, {"i": 64, "disp": "information", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 307, "ce": 318}, {"i": 65, "disp": ">.", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 318, "ce": 320}, {"i": 66, "disp": " You", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 320, "ce": 324}, {"i": 67, "disp": " can", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 324, "ce": 328}, {"i": 68, "disp": " search", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 328, "ce": 335}, {"i": 69, "disp": " as", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 335, "ce": 338}, {"i": 70, "disp": " many", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 338, "ce": 343}, {"i": 71, "disp": " times", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 343, "ce": 349}, {"i": 72, "disp": " as", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 349, "ce": 352}, {"i": 73, "disp": " you", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 352, "ce": 356}, {"i": 74, "disp": " want", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 356, "ce": 361}, {"i": 75, "disp": ".", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 361, "ce": 362}, {"i": 76, "disp": " If", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 362, "ce": 365}, {"i": 77, "disp": " you", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 365, "ce": 369}, {"i": 78, "disp": " find", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 369, "ce": 374}, {"i": 79, "disp": " no", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 374, "ce": 377}, {"i": 80, "disp": " further", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 377, "ce": 385}, {"i": 81, "disp": " external", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 385, "ce": 394}, {"i": 82, "disp": " knowledge", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 394, "ce": 404}, {"i": 83, "disp": " needed", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 404, "ce": 411}, {"i": 84, "disp": ",", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 411, "ce": 412}, {"i": 85, "disp": " you", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 412, "ce": 416}, {"i": 86, "disp": " can", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 416, "ce": 420}, {"i": 87, "disp": " directly", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 420, "ce": 429}, {"i": 88, "disp": " provide", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 429, "ce": 437}, {"i": 89, "disp": " the", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 437, "ce": 441}, {"i": 90, "disp": " answer", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 441, "ce": 448}, {"i": 91, "disp": " inside", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 448, "ce": 455}, {"i": 92, "disp": " \u003c", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 455, "ce": 457}, {"i": 93, "disp": "answer", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 457, "ce": 463}, {"i": 94, "disp": ">", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 463, "ce": 464}, {"i": 95, "disp": " and", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 464, "ce": 468}, {"i": 96, "disp": " \u003c/", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 468, "ce": 471}, {"i": 97, "disp": "answer", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 471, "ce": 477}, {"i": 98, "disp": ">,", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 477, "ce": 479}, {"i": 99, "disp": " without", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 479, "ce": 487}, {"i": 100, "disp": " detailed", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 487, "ce": 496}, {"i": 101, "disp": " illustrations", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 496, "ce": 510}, {"i": 102, "disp": ".", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 510, "ce": 511}, {"i": 103, "disp": " For", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 511, "ce": 515}, {"i": 104, "disp": " example", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 515, "ce": 523}, {"i": 105, "disp": ",", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 523, "ce": 524}, {"i": 106, "disp": " \u003c", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 524, "ce": 526}, {"i": 107, "disp": "answer", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 526, "ce": 532}, {"i": 108, "disp": ">", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 532, "ce": 533}, {"i": 109, "disp": " Beijing", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 533, "ce": 541}, {"i": 110, "disp": " \u003c/", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 541, "ce": 544}, {"i": 111, "disp": "answer", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 544, "ce": 550}, {"i": 112, "disp": ">.", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 550, "ce": 552}, {"i": 113, "disp": " Question", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 552, "ce": 561}, {"i": 114, "disp": ":", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 561, "ce": 562}, {"i": 115, "disp": " What", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 562, "ce": 567}, {"i": 116, "disp": " city", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 567, "ce": 572}, {"i": 117, "disp": " is", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 572, "ce": 575}, {"i": 118, "disp": " the", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 575, "ce": 579}, {"i": 119, "disp": " inventor", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 579, "ce": 588}, {"i": 120, "disp": " of", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 588, "ce": 591}, {"i": 121, "disp": " the", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 591, "ce": 595}, {"i": 122, "disp": " L", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 595, "ce": 597}, {"i": 123, "disp": "uma", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 597, "ce": 600}, {"i": 124, "disp": " compass", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 600, "ce": 608}, {"i": 125, "disp": " from", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 608, "ce": 613}, {"i": 126, "disp": "?⏎", "owner": "prompt", "kind": "prompt", "loss": false, "label": -100, "cs": 613, "ce": 615}, {"i": 127, "disp": "\u003cth", "owner": "policy", "kind": "policy_action", "loss": true, "label": 13708, "cs": 615, "ce": 618}, {"i": 128, "disp": "ink", "owner": "policy", "kind": "policy_action", "loss": true, "label": 766, "cs": 618, "ce": 621}, {"i": 129, "disp": ">I", "owner": "policy", "kind": "policy_action", "loss": true, "label": 65828, "cs": 621, "ce": 623}, {"i": 130, "disp": " need", "owner": "policy", "kind": "policy_action", "loss": true, "label": 1184, "cs": 623, "ce": 628}, {"i": 131, "disp": " the", "owner": "policy", "kind": "policy_action", "loss": true, "label": 279, "cs": 628, "ce": 632}, {"i": 132, "disp": " inventor", "owner": "policy", "kind": "policy_action", "loss": true, "label": 70901, "cs": 632, "ce": 641}, {"i": 133, "disp": " of", "owner": "policy", "kind": "policy_action", "loss": true, "label": 315, "cs": 641, "ce": 644}, {"i": 134, "disp": " the", "owner": "policy", "kind": "policy_action", "loss": true, "label": 279, "cs": 644, "ce": 648}, {"i": 135, "disp": " L", "owner": "policy", "kind": "policy_action", "loss": true, "label": 444, "cs": 648, "ce": 650}, {"i": 136, "disp": "uma", "owner": "policy", "kind": "policy_action", "loss": true, "label": 13416, "cs": 650, "ce": 653}, {"i": 137, "disp": " compass", "owner": "policy", "kind": "policy_action", "loss": true, "label": 23721, "cs": 653, "ce": 661}, {"i": 138, "disp": ",", "owner": "policy", "kind": "policy_action", "loss": true, "label": 11, "cs": 661, "ce": 662}, {"i": 139, "disp": " then", "owner": "policy", "kind": "policy_action", "loss": true, "label": 1221, "cs": 662, "ce": 667}, {"i": 140, "disp": " that", "owner": "policy", "kind": "policy_action", "loss": true, "label": 429, "cs": 667, "ce": 672}, {"i": 141, "disp": " person", "owner": "policy", "kind": "policy_action", "loss": true, "label": 1697, "cs": 672, "ce": 679}, {"i": 142, "disp": "'s", "owner": "policy", "kind": "policy_action", "loss": true, "label": 594, "cs": 679, "ce": 681}, {"i": 143, "disp": " city", "owner": "policy", "kind": "policy_action", "loss": true, "label": 3283, "cs": 681, "ce": 686}, {"i": 144, "disp": ".\u003c/", "owner": "policy", "kind": "policy_action", "loss": true, "label": 3918, "cs": 686, "ce": 689}, {"i": 145, "disp": "think", "owner": "policy", "kind": "policy_action", "loss": true, "label": 26865, "cs": 689, "ce": 694}, {"i": 146, "disp": ">⏎", "owner": "policy", "kind": "policy_action", "loss": true, "label": 397, "cs": 694, "ce": 696}, {"i": 147, "disp": "\u003c", "owner": "policy", "kind": "policy_action", "loss": true, "label": 27, "cs": 696, "ce": 697}, {"i": 148, "disp": "search", "owner": "policy", "kind": "policy_action", "loss": true, "label": 1836, "cs": 697, "ce": 703}, {"i": 149, "disp": ">L", "owner": "policy", "kind": "policy_action", "loss": true, "label": 55600, "cs": 703, "ce": 705}, {"i": 150, "disp": "uma", "owner": "policy", "kind": "policy_action", "loss": true, "label": 13416, "cs": 705, "ce": 708}, {"i": 151, "disp": " compass", "owner": "policy", "kind": "policy_action", "loss": true, "label": 23721, "cs": 708, "ce": 716}, {"i": 152, "disp": " inventor", "owner": "policy", "kind": "policy_action", "loss": true, "label": 70901, "cs": 716, "ce": 725}, {"i": 153, "disp": "\u003c/", "owner": "policy", "kind": "policy_action", "loss": true, "label": 522, "cs": 725, "ce": 727}, {"i": 154, "disp": "search", "owner": "policy", "kind": "policy_action", "loss": true, "label": 1836, "cs": 727, "ce": 733}, {"i": 155, "disp": ">⏎", "owner": "policy", "kind": "policy_action", "loss": true, "label": 397, "cs": 733, "ce": 735}, {"i": 156, "disp": "\u003c", "owner": "environment", "kind": "information", "loss": false, "label": -100, "cs": 735, "ce": 736}, {"i": 157, "disp": "information", "owner": "environment", "kind": "information", "loss": false, "label": -100, "cs": 736, "ce": 747}, {"i": 158, "disp": ">⏎", "owner": "environment", "kind": "information", "loss": false, "label": -100, "cs": 747, "ce": 749}, {"i": 159, "disp": "Doc", "owner": "environment", "kind": "information", "loss": false, "label": -100, "cs": 749, "ce": 752}, {"i": 160, "disp": " ", "owner": "environment", "kind": "information", "loss": false, "label": -100, "cs": 752, "ce": 753}, {"i": 161, "disp": "1", "owner": "environment", "kind": "information", "loss": false, "label": -100, "cs": 753, "ce": 754}, {"i": 162, "disp": "(", "owner": "environment", "kind": "information", "loss": false, "label": -100, "cs": 754, "ce": 755}, {"i": 163, "disp": "Title", "owner": "environment", "kind": "information", "loss": false, "label": -100, "cs": 755, "ce": 760}, {"i": 164, "disp": ":", "owner": "environment", "kind": "information", "loss": false, "label": -100, "cs": 760, "ce": 761}, {"i": 165, "disp": " L", "owner": "environment", "kind": "information", "loss": false, "label": -100, "cs": 761, "ce": 763}, {"i": 166, "disp": "uma", "owner": "environment", "kind": "information", "loss": false, "label": -100, "cs": 763, "ce": 766}, {"i": 167, "disp": " compass", "owner": "environment", "kind": "information", "loss": false, "label": -100, "cs": 766, "ce": 774}, {"i": 168, "disp": ")", "owner": "environment", "kind": "information", "loss": false, "label": -100, "cs": 774, "ce": 775}, {"i": 169, "disp": " The", "owner": "environment", "kind": "information", "loss": false, "label": -100, "cs": 775, "ce": 779}, {"i": 170, "disp": " L", "owner": "environment", "kind": "information", "loss": false, "label": -100, "cs": 779, "ce": 781}, {"i": 171, "disp": "uma", "owner": "environment", "kind": "information", "loss": false, "label": -100, "cs": 781, "ce": 784}, {"i": 172, "disp": " compass", "owner": "environment", "kind": "information", "loss": false, "label": -100, "cs": 784, "ce": 792}, {"i": 173, "disp": " was", "owner": "environment", "kind": "information", "loss": false, "label": -100, "cs": 792, "ce": 796}, {"i": 174, "disp": " invented", "owner": "environment", "kind": "information", "loss": false, "label": -100, "cs": 796, "ce": 805}, {"i": 175, "disp": " by", "owner": "environment", "kind": "information", "loss": false, "label": -100, "cs": 805, "ce": 808}, {"i": 176, "disp": " M", "owner": "environment", "kind": "information", "loss": false, "label": -100, "cs": 808, "ce": 810}, {"i": 177, "disp": "ira", "owner": "environment", "kind": "information", "loss": false, "label": -100, "cs": 810, "ce": 813}, {"i": 178, "disp": " Vale", "owner": "environment", "kind": "information", "loss": false, "label": -100, "cs": 813, "ce": 818}, {"i": 179, "disp": ".⏎", "owner": "environment", "kind": "information", "loss": false, "label": -100, "cs": 818, "ce": 820}, {"i": 180, "disp": "\u003c/", "owner": "environment", "kind": "information", "loss": false, "label": -100, "cs": 820, "ce": 822}, {"i": 181, "disp": "information", "owner": "environment", "kind": "information", "loss": false, "label": -100, "cs": 822, "ce": 833}, {"i": 182, "disp": ">⏎", "owner": "environment", "kind": "information", "loss": false, "label": -100, "cs": 833, "ce": 835}, {"i": 183, "disp": "\u003cth", "owner": "policy", "kind": "policy_action", "loss": true, "label": 13708, "cs": 835, "ce": 838}, {"i": 184, "disp": "ink", "owner": "policy", "kind": "policy_action", "loss": true, "label": 766, "cs": 838, "ce": 841}, {"i": 185, "disp": ">The", "owner": "policy", "kind": "policy_action", "loss": true, "label": 16357, "cs": 841, "ce": 845}, {"i": 186, "disp": " inventor", "owner": "policy", "kind": "policy_action", "loss": true, "label": 70901, "cs": 845, "ce": 854}, {"i": 187, "disp": " is", "owner": "policy", "kind": "policy_action", "loss": true, "label": 374, "cs": 854, "ce": 857}, {"i": 188, "disp": " M", "owner": "policy", "kind": "policy_action", "loss": true, "label": 386, "cs": 857, "ce": 859}, {"i": 189, "disp": "ira", "owner": "policy", "kind": "policy_action", "loss": true, "label": 8832, "cs": 859, "ce": 862}, {"i": 190, "disp": " Vale", "owner": "policy", "kind": "policy_action", "loss": true, "label": 53969, "cs": 862, "ce": 867}, {"i": 191, "disp": ".", "owner": "policy", "kind": "policy_action", "loss": true, "label": 13, "cs": 867, "ce": 868}, {"i": 192, "disp": " I", "owner": "policy", "kind": "policy_action", "loss": true, "label": 358, "cs": 868, "ce": 870}, {"i": 193, "disp": " still", "owner": "policy", "kind": "policy_action", "loss": true, "label": 2058, "cs": 870, "ce": 876}, {"i": 194, "disp": " need", "owner": "policy", "kind": "policy_action", "loss": true, "label": 1184, "cs": 876, "ce": 881}, {"i": 195, "disp": " M", "owner": "policy", "kind": "policy_action", "loss": true, "label": 386, "cs": 881, "ce": 883}, {"i": 196, "disp": "ira", "owner": "policy", "kind": "policy_action", "loss": true, "label": 8832, "cs": 883, "ce": 886}, {"i": 197, "disp": " Vale", "owner": "policy", "kind": "policy_action", "loss": true, "label": 53969, "cs": 886, "ce": 891}, {"i": 198, "disp": "'s", "owner": "policy", "kind": "policy_action", "loss": true, "label": 594, "cs": 891, "ce": 893}, {"i": 199, "disp": " city", "owner": "policy", "kind": "policy_action", "loss": true, "label": 3283, "cs": 893, "ce": 898}, {"i": 200, "disp": ".\u003c/", "owner": "policy", "kind": "policy_action", "loss": true, "label": 3918, "cs": 898, "ce": 901}, {"i": 201, "disp": "think", "owner": "policy", "kind": "policy_action", "loss": true, "label": 26865, "cs": 901, "ce": 906}, {"i": 202, "disp": ">⏎", "owner": "policy", "kind": "policy_action", "loss": true, "label": 397, "cs": 906, "ce": 908}, {"i": 203, "disp": "\u003c", "owner": "policy", "kind": "policy_action", "loss": true, "label": 27, "cs": 908, "ce": 909}, {"i": 204, "disp": "search", "owner": "policy", "kind": "policy_action", "loss": true, "label": 1836, "cs": 909, "ce": 915}, {"i": 205, "disp": ">M", "owner": "policy", "kind": "policy_action", "loss": true, "label": 37432, "cs": 915, "ce": 917}, {"i": 206, "disp": "ira", "owner": "policy", "kind": "policy_action", "loss": true, "label": 8832, "cs": 917, "ce": 920}, {"i": 207, "disp": " Vale", "owner": "policy", "kind": "policy_action", "loss": true, "label": 53969, "cs": 920, "ce": 925}, {"i": 208, "disp": " city", "owner": "policy", "kind": "policy_action", "loss": true, "label": 3283, "cs": 925, "ce": 930}, {"i": 209, "disp": "\u003c/", "owner": "policy", "kind": "policy_action", "loss": true, "label": 522, "cs": 930, "ce": 932}, {"i": 210, "disp": "search", "owner": "policy", "kind": "policy_action", "loss": true, "label": 1836, "cs": 932, "ce": 938}, {"i": 211, "disp": ">⏎", "owner": "policy", "kind": "policy_action", "loss": true, "label": 397, "cs": 938, "ce": 940}, {"i": 212, "disp": "\u003c", "owner": "environment", "kind": "information", "loss": false, "label": -100, "cs": 940, "ce": 941}, {"i": 213, "disp": "information", "owner": "environment", "kind": "information", "loss": false, "label": -100, "cs": 941, "ce": 952}, {"i": 214, "disp": ">⏎", "owner": "environment", "kind": "information", "loss": false, "label": -100, "cs": 952, "ce": 954}, {"i": 215, "disp": "Doc", "owner": "environment", "kind": "information", "loss": false, "label": -100, "cs": 954, "ce": 957}, {"i": 216, "disp": " ", "owner": "environment", "kind": "information", "loss": false, "label": -100, "cs": 957, "ce": 958}, {"i": 217, "disp": "1", "owner": "environment", "kind": "information", "loss": false, "label": -100, "cs": 958, "ce": 959}, {"i": 218, "disp": "(", "owner": "environment", "kind": "information", "loss": false, "label": -100, "cs": 959, "ce": 960}, {"i": 219, "disp": "Title", "owner": "environment", "kind": "information", "loss": false, "label": -100, "cs": 960, "ce": 965}, {"i": 220, "disp": ":", "owner": "environment", "kind": "information", "loss": false, "label": -100, "cs": 965, "ce": 966}, {"i": 221, "disp": " M", "owner": "environment", "kind": "information", "loss": false, "label": -100, "cs": 966, "ce": 968}, {"i": 222, "disp": "ira", "owner": "environment", "kind": "information", "loss": false, "label": -100, "cs": 968, "ce": 971}, {"i": 223, "disp": " Vale", "owner": "environment", "kind": "information", "loss": false, "label": -100, "cs": 971, "ce": 976}, {"i": 224, "disp": ")", "owner": "environment", "kind": "information", "loss": false, "label": -100, "cs": 976, "ce": 977}, {"i": 225, "disp": " M", "owner": "environment", "kind": "information", "loss": false, "label": -100, "cs": 977, "ce": 979}, {"i": 226, "disp": "ira", "owner": "environment", "kind": "information", "loss": false, "label": -100, "cs": 979, "ce": 982}, {"i": 227, "disp": " Vale", "owner": "environment", "kind": "information", "loss": false, "label": -100, "cs": 982, "ce": 987}, {"i": 228, "disp": " is", "owner": "environment", "kind": "information", "loss": false, "label": -100, "cs": 987, "ce": 990}, {"i": 229, "disp": " from", "owner": "environment", "kind": "information", "loss": false, "label": -100, "cs": 990, "ce": 995}, {"i": 230, "disp": " the", "owner": "environment", "kind": "information", "loss": false, "label": -100, "cs": 995, "ce": 999}, {"i": 231, "disp": " city", "owner": "environment", "kind": "information", "loss": false, "label": -100, "cs": 999, "ce": 1004}, {"i": 232, "disp": " of", "owner": "environment", "kind": "information", "loss": false, "label": -100, "cs": 1004, "ce": 1007}, {"i": 233, "disp": " Or", "owner": "environment", "kind": "information", "loss": false, "label": -100, "cs": 1007, "ce": 1010}, {"i": 234, "disp": "in", "owner": "environment", "kind": "information", "loss": false, "label": -100, "cs": 1010, "ce": 1012}, {"i": 235, "disp": ".⏎", "owner": "environment", "kind": "information", "loss": false, "label": -100, "cs": 1012, "ce": 1014}, {"i": 236, "disp": "\u003c/", "owner": "environment", "kind": "information", "loss": false, "label": -100, "cs": 1014, "ce": 1016}, {"i": 237, "disp": "information", "owner": "environment", "kind": "information", "loss": false, "label": -100, "cs": 1016, "ce": 1027}, {"i": 238, "disp": ">⏎", "owner": "environment", "kind": "information", "loss": false, "label": -100, "cs": 1027, "ce": 1029}, {"i": 239, "disp": "\u003cth", "owner": "policy", "kind": "policy_action", "loss": true, "label": 13708, "cs": 1029, "ce": 1032}, {"i": 240, "disp": "ink", "owner": "policy", "kind": "policy_action", "loss": true, "label": 766, "cs": 1032, "ce": 1035}, {"i": 241, "disp": ">M", "owner": "policy", "kind": "policy_action", "loss": true, "label": 37432, "cs": 1035, "ce": 1037}, {"i": 242, "disp": "ira", "owner": "policy", "kind": "policy_action", "loss": true, "label": 8832, "cs": 1037, "ce": 1040}, {"i": 243, "disp": " Vale", "owner": "policy", "kind": "policy_action", "loss": true, "label": 53969, "cs": 1040, "ce": 1045}, {"i": 244, "disp": " is", "owner": "policy", "kind": "policy_action", "loss": true, "label": 374, "cs": 1045, "ce": 1048}, {"i": 245, "disp": " from", "owner": "policy", "kind": "policy_action", "loss": true, "label": 504, "cs": 1048, "ce": 1053}, {"i": 246, "disp": " Or", "owner": "policy", "kind": "policy_action", "loss": true, "label": 2521, "cs": 1053, "ce": 1056}, {"i": 247, "disp": "in", "owner": "policy", "kind": "policy_action", "loss": true, "label": 258, "cs": 1056, "ce": 1058}, {"i": 248, "disp": ",", "owner": "policy", "kind": "policy_action", "loss": true, "label": 11, "cs": 1058, "ce": 1059}, {"i": 249, "disp": " so", "owner": "policy", "kind": "policy_action", "loss": true, "label": 773, "cs": 1059, "ce": 1062}, {"i": 250, "disp": " the", "owner": "policy", "kind": "policy_action", "loss": true, "label": 279, "cs": 1062, "ce": 1066}, {"i": 251, "disp": " city", "owner": "policy", "kind": "policy_action", "loss": true, "label": 3283, "cs": 1066, "ce": 1071}, {"i": 252, "disp": " is", "owner": "policy", "kind": "policy_action", "loss": true, "label": 374, "cs": 1071, "ce": 1074}, {"i": 253, "disp": " Or", "owner": "policy", "kind": "policy_action", "loss": true, "label": 2521, "cs": 1074, "ce": 1077}, {"i": 254, "disp": "in", "owner": "policy", "kind": "policy_action", "loss": true, "label": 258, "cs": 1077, "ce": 1079}, {"i": 255, "disp": ".\u003c/", "owner": "policy", "kind": "policy_action", "loss": true, "label": 3918, "cs": 1079, "ce": 1082}, {"i": 256, "disp": "think", "owner": "policy", "kind": "policy_action", "loss": true, "label": 26865, "cs": 1082, "ce": 1087}, {"i": 257, "disp": ">⏎", "owner": "policy", "kind": "policy_action", "loss": true, "label": 397, "cs": 1087, "ce": 1089}, {"i": 258, "disp": "\u003c", "owner": "policy", "kind": "policy_action", "loss": true, "label": 27, "cs": 1089, "ce": 1090}, {"i": 259, "disp": "answer", "owner": "policy", "kind": "policy_action", "loss": true, "label": 9217, "cs": 1090, "ce": 1096}, {"i": 260, "disp": ">", "owner": "policy", "kind": "policy_action", "loss": true, "label": 29, "cs": 1096, "ce": 1097}, {"i": 261, "disp": "Or", "owner": "policy", "kind": "policy_action", "loss": true, "label": 2195, "cs": 1097, "ce": 1099}, {"i": 262, "disp": "in", "owner": "policy", "kind": "policy_action", "loss": true, "label": 258, "cs": 1099, "ce": 1101}, {"i": 263, "disp": "\u003c/", "owner": "policy", "kind": "policy_action", "loss": true, "label": 522, "cs": 1101, "ce": 1103}, {"i": 264, "disp": "answer", "owner": "policy", "kind": "policy_action", "loss": true, "label": 9217, "cs": 1103, "ce": 1109}, {"i": 265, "disp": ">⏎", "owner": "policy", "kind": "policy_action", "loss": true, "label": 397, "cs": 1109, "ce": 1111}], "colors": {"prompt": "#64748b", "policy": "#16a34a", "environment": "#ea580c"}}</script>
+<script>
+const D = JSON.parse(document.getElementById("data").textContent);
+const colors = D.colors;
+const $ = (id) => document.getElementById(id);
+const tip = $("tip");
+let filter = "all";
+let spanFilter = null;
+let selected = null;
+
+$("stats").innerHTML = [
+  ["tokens", D.n],
+  ["loss targets", D.nPolicy],
+  ["prompt", D.nPrompt],
+  ["environment", D.nEnv],
+].map(([k,v]) => `<div class="stat"><b>${v}</b><span>${k}</span></div>`).join("");
+
+const tl = $("timeline");
+D.spans.forEach(s => {
+  const el = document.createElement("div");
+  el.className = "sbar";
+  el.style.left = s.pctStart + "%";
+  el.style.width = Math.max(s.pctWidth, 0.4) + "%";
+  el.style.background = colors[s.owner];
+  el.title = `span ${s.i} ${s.kind} (${s.owner}) chars ${s.start}–${s.end}`;
+  const lab = document.createElement("div");
+  lab.className = "slabel";
+  lab.textContent = s.kind.replace("_"," ");
+  el.appendChild(lab);
+  el.addEventListener("click", () => {
+    spanFilter = spanFilter === s.i ? null : s.i;
+    renderTokens();
+  });
+  tl.appendChild(el);
+});
+
+$("spanTable").innerHTML = "<tr><th>#</th><th>kind</th><th>owner</th><th>chars</th><th>loss?</th></tr>" +
+  D.spans.map(s => `<tr>
+    <td>${s.i}</td><td>${s.kind}</td><td>${s.owner}</td>
+    <td>${s.start}–${s.end}</td>
+    <td>${s.owner === "policy" ? "yes" : "no"}</td>
+  </tr>`).join("");
+
+function showTip(e, html) {
+  tip.style.display = "block";
+  tip.innerHTML = html;
+  const pad = 12;
+  let x = e.clientX + pad, y = e.clientY + pad;
+  const r = tip.getBoundingClientRect();
+  if (x + r.width > window.innerWidth - 8) x = e.clientX - r.width - pad;
+  if (y + r.height > window.innerHeight - 8) y = e.clientY - r.height - pad;
+  tip.style.left = Math.max(8, x) + "px";
+  tip.style.top = Math.max(8, y) + "px";
+}
+
+function renderTokens() {
+  const strip = $("strip");
+  strip.innerHTML = "";
+  D.tokens.forEach(t => {
+    if (filter !== "all" && t.owner !== filter) return;
+    if (spanFilter !== null) {
+      const sp = D.spans[spanFilter];
+      if (!(t.cs >= sp.start && t.cs < sp.end)) return;
+    }
+    const el = document.createElement("span");
+    el.className = "tok" + (selected === t.i ? " selected" : "");
+    el.id = "t" + t.i;
+    el.style.background = colors[t.owner];
+    el.textContent = t.disp || "∅";
+    const html = `<b>i=${t.i}</b><br>${escapeHtml(t.disp)}<br>owner=${t.owner} · ${t.kind}<br>loss=${t.loss ? "YES" : "no"} · label=${t.label}<br>chars [${t.cs},${t.ce})`;
+    el.addEventListener("mousemove", e => showTip(e, html));
+    el.addEventListener("mouseleave", () => { tip.style.display = "none"; });
+    el.addEventListener("click", () => {
+      selected = t.i;
+      $("detail").innerHTML = html;
+      renderTokens();
+      document.getElementById("t"+t.i)?.scrollIntoView({block:"nearest"});
+    });
+    strip.appendChild(el);
+  });
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+}
+
+document.querySelectorAll("[data-filter]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    filter = btn.dataset.filter;
+    document.querySelectorAll("[data-filter]").forEach(b => b.classList.toggle("active", b === btn));
+    spanFilter = null;
+    renderTokens();
+  });
+});
+$("jumpEnv").addEventListener("click", () => {
+  filter = "all";
+  spanFilter = null;
+  document.querySelectorAll("[data-filter]").forEach(b => b.classList.toggle("active", b.dataset.filter === "all"));
+  renderTokens();
+  const el = document.getElementById("t" + D.firstEnv);
+  if (el) {
+    selected = D.firstEnv;
+    el.click();
+    el.scrollIntoView({behavior:"smooth", block:"center"});
+  }
+});
+
+renderTokens();
+</script>
+</body>
+</html>

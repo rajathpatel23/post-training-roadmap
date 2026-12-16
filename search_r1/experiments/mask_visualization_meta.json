@@ -2,9 +2,10 @@
   "n_tokens": 266,
   "policy_loss_targets": 85,
   "outputs": [
+    "mask_visualization.html",
     "mask_report.pdf",
     "mask_report.png",
     "mask_zoom_boundary.png"
   ],
-  "note": "Open mask_report.pdf in Preview or mask_report.png in the editor."
+  "note": "Open mask_visualization.html in a browser."
 }

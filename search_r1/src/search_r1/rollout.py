@@ -117,6 +117,7 @@ def _demo() -> None:
     from pathlib import Path
 
     from .corpus import Corpus
+    from .scripted_policy import ScriptedPolicy
 
     root = Path(__file__).resolve().parents[2]
     corpus = Corpus.from_jsonl(root / "data" / "luma_corpus.jsonl")
