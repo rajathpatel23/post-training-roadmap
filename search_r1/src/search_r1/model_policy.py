@@ -140,6 +140,9 @@ class HFModelPolicy:
         }
         if do_sample:
             gen_kwargs["temperature"] = self.temperature
+            # Avoid checkpoint defaults truncating the behavior distribution.
+            gen_kwargs["top_k"] = 0
+            gen_kwargs["top_p"] = 1.0
 
         output_ids = self.model.generate(input_ids, **gen_kwargs)
         new_ids = output_ids[0, input_ids.shape[1] :]

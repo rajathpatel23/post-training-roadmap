@@ -1,0 +1,4 @@
+{"example_id": "reward_eval_0", "split": "eval", "corpus": "reward_eval", "question": "What city is the inventor of the Glimmer bell from?", "gold": ["Cavren"], "hops": 2}
+{"example_id": "reward_eval_1", "split": "eval", "corpus": "reward_eval", "question": "What city is the inventor of the Hollow prism from?", "gold": ["Delsin"], "hops": 2}
+{"example_id": "reward_eval_2", "split": "eval", "corpus": "reward_eval", "question": "What city is the inventor of the Ivory wheel from?", "gold": ["Fenlor"], "hops": 2}
+{"example_id": "reward_eval_3", "split": "eval", "corpus": "reward_eval", "question": "What city is the inventor of the Jasper harp from?", "gold": ["Gavren"], "hops": 2}

@@ -1,0 +1,72 @@
+# Continue one checkpoint under two reward conditions
+
+This is continued training from our existing Qwen2.5-0.5B-Instruct + SFT + GRPO
+adapter, not a base-model reproduction of the paper. The original adapter stays
+unchanged. Each condition starts in a separate process with fresh policy and
+frozen reference copies of that same adapter, a fresh optimizer and the same seed.
+
+## Inspect before running
+
+From the repository root, print the commands and checkpoint/data/source hashes:
+
+```sh
+PYTHONPATH=search_r1/src .venv/bin/python -m search_r1.compare_rewards \
+  --output-dir search_r1/experiments/reward_comparison_seed42
+```
+
+The default is a dry run and creates no output directory. Add `--execute` to run
+both conditions sequentially. Use a new directory for every run; existing output
+paths are refused. Training is not automatically launched by the reward demo.
+
+Defaults: six training steps, four rollouts per group, seed 42, three total actions
+per rollout, 128 new tokens per action, temperature 1. No top-k/top-p filtering is
+used for sampling; dropout is disabled during rollout and probability recomputation.
+The three-action cap accommodates two searches followed by one answer; it is not
+a distinct search-call cap. Existing prompt text still describes unlimited search,
+so the loop's bounded budget is an explicit local adaptation.
+
+## What changes between conditions
+
+- `outcome`: normalized exact match against accepted final-answer aliases.
+- `outcome_format`: `(1 - 0.2) * correctness + 0.2 * format_valid`.
+
+Only the reward mode and output path differ. The retrieval bonus is disabled.
+The local strict format validator checks structured span ownership and alternating
+think/action/observation turns. It is not an exact Appendix C implementation and
+cannot evaluate reasoning quality. Retrieved observations remain masked out of
+policy and KL targets in both conditions.
+
+`train_grpo.py` now exposes `--adapter`, `--reward-mode`, `--format-weight`,
+`--train-data`, `--eval-data` and required `--output-dir`. Relative paths for its
+arguments resolve under `search_r1/`; the comparison launcher passes absolute paths.
+It reloads the tokenizer saved alongside the starting adapter. Model base defaults
+to the original Qwen model; the upstream base revision is not pinned by the legacy
+adapter metadata. Adapter/tokenizer hashes detect local checkpoint changes.
+
+## Fresh evaluation and outputs
+
+Six new synthetic worlds supply training questions; four other worlds supply
+held-out evaluation questions. Evaluation worlds are excluded from updates and
+from the historical warm-start recipe. The loader rejects shared example IDs,
+questions and corpus worlds across train/eval, and legacy training-exposed eval
+questions. These checks do not prove absence of arbitrary paraphrase contamination.
+The data shares a question template intentionally: this tests entity generalization,
+not generalization to new reasoning patterns.
+
+Each condition evaluates the starting checkpoint and final adapter greedily on
+exactly the same evaluation set. It saves:
+
+- `rollouts.jsonl`: full training traces, reward, correctness and format diagnostics.
+- `train_meta.json`: config, input hashes, update/tie history, initial/final evaluation
+  with full traces, accuracy, valid-format rate, searches and termination failures.
+- `adapter/`: the resulting LoRA adapter and tokenizer.
+
+The parent directory contains `plan.json` and, after both runs complete,
+`comparison.json`. Tied-reward groups skip updates and are recorded. Six steps
+means six sampled groups, not necessarily six optimizer updates. The reported
+budget is matched attempted training, not matched successful updates.
+
+Four evaluation questions give coarse feasibility results, not statistically
+credible evidence of a paper finding. Repeat with several seeds and larger,
+reviewed data before interpreting improvements. Existing three "holdout" questions
+remain training-exposed legacy artifacts and are not used by these new runs.

@@ -20,6 +20,8 @@ from .trajectory import Trajectory
 DATA_DIR = Path(__file__).resolve().parents[2] / "data"
 
 CORPUS_FILES = {
+    "reward_train": DATA_DIR / "reward_train_corpus.jsonl",
+    "reward_eval": DATA_DIR / "reward_eval_corpus.jsonl",
     "luma": DATA_DIR / "luma_corpus.jsonl",
     "holdout": DATA_DIR / "holdout_corpus.jsonl",
 }

@@ -2,7 +2,13 @@
 
 Build a small, understandable reimplementation to study post-training, retrieval masking, and reward design. All project code, configuration, data, experiments, and documentation live here.
 
-Status: planning scaffold only; no model, retriever, or trainer implemented yet.
+Status: deterministic retrieval/rollouts, ownership masking, model adapters,
+SFT, and educational GRPO are implemented. Existing “holdout” questions appear
+in both SFT and GRPO training; saved results are debugging demonstrations, not
+held-out evidence.
+
+For the follow-up paper and first reproducible foundation check, see the
+[empirical-study plan](docs/empirical_study.md).
 
 ## Start here
 
@@ -31,7 +37,8 @@ search_r1/
   experiments/           run manifests, metrics, and failure analyses
 ```
 
-Directories other than docs are initially empty. No extra dependencies are needed for this scaffold. Keep personal explanations in your own words; the docs here are project planning materials.
+The deterministic foundation check uses the Python standard library. Model and
+training paths require the repository's ML dependencies and cached checkpoints.
 
 ## Working agreement
 
@@ -40,3 +47,19 @@ Directories other than docs are initially empty. No extra dependencies are neede
 - Start with deterministic fixtures; keep the evaluation split fixed.
 - Record configs, seeds, model/tokenizer revisions, corpus hash, and code revision for model runs.
 - Choose model size and training backend after confirming available hardware and budget.
+
+## Reward-design follow-up
+
+Run the CPU-only scoring demo from the repository root:
+
+```sh
+PYTHONPATH=search_r1/src .venv/bin/python -m search_r1.reward_demo --output /tmp/search_reward_demo.json
+```
+
+This compares reward signals on scripted traces; it does not train a model.
+See [specific fintech and healthcare experiments](docs/domain_search_experiments.md)
+for the research sources, proposed tasks, and controlled evaluation design.
+
+To compare continued GRPO training from the same saved adapter, see
+[matched reward runs](docs/matched_reward_runs.md). The launcher prints a dry-run
+plan by default; `--execute` runs both conditions into separate new directories.

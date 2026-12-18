@@ -1,0 +1,6 @@
+{"example_id": "reward_train_0", "split": "train", "corpus": "reward_train", "question": "What city is the inventor of the Aster lens from?", "gold": ["Pelor"], "hops": 2}
+{"example_id": "reward_train_1", "split": "train", "corpus": "reward_train", "question": "What city is the inventor of the Brindle clock from?", "gold": ["Soren"], "hops": 2}
+{"example_id": "reward_train_2", "split": "train", "corpus": "reward_train", "question": "What city is the inventor of the Cinder flute from?", "gold": ["Talun"], "hops": 2}
+{"example_id": "reward_train_3", "split": "train", "corpus": "reward_train", "question": "What city is the inventor of the Dapple kite from?", "gold": ["Westrin"], "hops": 2}
+{"example_id": "reward_train_4", "split": "train", "corpus": "reward_train", "question": "What city is the inventor of the Ember loom from?", "gold": ["Yarok"], "hops": 2}
+{"example_id": "reward_train_5", "split": "train", "corpus": "reward_train", "question": "What city is the inventor of the Frost dial from?", "gold": ["Belmar"], "hops": 2}
