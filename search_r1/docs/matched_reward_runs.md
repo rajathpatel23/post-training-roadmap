@@ -70,3 +70,20 @@ Four evaluation questions give coarse feasibility results, not statistically
 credible evidence of a paper finding. Repeat with several seeds and larger,
 reviewed data before interpreting improvements. Existing three "holdout" questions
 remain training-exposed legacy artifacts and are not used by these new runs.
+
+## Observed run: `reward_comparison_seed42` (2026-12-18)
+
+Both conditions started from `experiments/grpo/adapter` (`seed=42`, `steps=6`,
+`group_size=4`, `max_actions=3`, `format_weight=0.2`).
+
+| Condition | Non-tied updates | Eval accuracy (init → final) | Format valid (init → final) | Mean searches (init → final) | Budget-exhausted rate (init → final) |
+| --- | --- | --- | --- | --- | --- |
+| `outcome` | 4 / 6 | 0.75 → 0.50 | 0.75 → 0.50 | 2.25 → 2.50 | 0.25 → 0.50 |
+| `outcome_format` | 6 / 6 | 0.75 → 0.50 | 0.75 → 0.50 | 2.25 → 2.50 | 0.25 → 0.50 |
+
+Takeaways:
+
+- **What `outcome_format` caught:** in step 2 `g2`, the policy got the right answer (`Soren`) after attempting to emit its own `<information>` tag and skipping `<think>` on the final turn — `outcome_format` scored it `0.8` rather than `1.0`.
+- **Why eval did not improve:** the starting checkpoint already knew the protocol via SFT (`0.75` initial valid rate). Both conditions regressed on `reward_eval_0` the same way: after retrieving `Cavren`, the model issued a redundant third search (`<search>Cavren</search>`) and hit `max_actions=3` (`budget_exhausted`).
+- **Rule of thumb:** unconditional `+0.2` format reward is cold-start scaffolding for base models that cannot yet emit valid tags; once protocol syntax is learned, it risks rewarding tidy early guesses on all-wrong groups and cannot fix over-searching.
+

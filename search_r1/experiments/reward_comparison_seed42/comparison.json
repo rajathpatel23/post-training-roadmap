@@ -1,0 +1,34 @@
+{
+  "outcome": {
+    "initial_evaluation": {
+      "count": 4,
+      "accuracy": 0.75,
+      "format_valid_rate": 0.75,
+      "mean_search_calls": 2.25,
+      "failure_rate": 0.25
+    },
+    "final_evaluation": {
+      "count": 4,
+      "accuracy": 0.5,
+      "format_valid_rate": 0.5,
+      "mean_search_calls": 2.5,
+      "failure_rate": 0.5
+    }
+  },
+  "outcome_format": {
+    "initial_evaluation": {
+      "count": 4,
+      "accuracy": 0.75,
+      "format_valid_rate": 0.75,
+      "mean_search_calls": 2.25,
+      "failure_rate": 0.25
+    },
+    "final_evaluation": {
+      "count": 4,
+      "accuracy": 0.5,
+      "format_valid_rate": 0.5,
+      "mean_search_calls": 2.5,
+      "failure_rate": 0.5
+    }
+  }
+}
