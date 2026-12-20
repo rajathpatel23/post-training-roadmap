@@ -6,11 +6,10 @@ business gains. Use synthetic case records alongside versioned public sources.
 ## Run the reward mechanism first
 
 ```sh
-PYTHONPATH=search_r1/src .venv/bin/python -m search_r1.reward_demo \
-  --output /tmp/search_reward_demo.json
+cd search_r1 && PYTHONPATH=src ../.venv/bin/python -m pytest -v tests/test_format_reward.py
 ```
 
-This scores fixed trajectories under outcome-only, outcome+format, and
+The case table in that test scores fixed trajectories under outcome-only, outcome+format, and
 outcome+format+retrieval conditions. It performs no RL update. The local strict
 format checker requires alternating policy think/search, environment observation,
 then policy think/answer. It validates syntax, ownership and sequence, not reasoning
@@ -19,7 +18,7 @@ text. Existing tokenizer masks remain required when connecting to GRPO.
 
 The retrieval bonus is gated on incorrect final answer and valid format, as in
 Equation 4. It is an answer-substring proxy, not a measure of evidence support.
-The demo intentionally includes a useful bridge passage that earns no retrieval
+The table intentionally includes a useful bridge passage that earns no retrieval
 bonus. Defaults are lambda_f=.2 and lambda_r=.1; they are illustrative settings.
 
 ## Fintech: dispute evidence gap finder

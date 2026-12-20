@@ -7,6 +7,8 @@ inserts <information> between search actions.
 
 from __future__ import annotations
 
+from .trajectory import Span, Trajectory
+
 # Happy path: worked_trajectory.md transcript 1. Information spans are NOT
 # included here — retrieve + render_hits produces them.
 LUMA_TRANSCRIPT_1_ACTIONS = (
@@ -67,6 +69,17 @@ SABLE_METAL_ACTIONS = (
     "<think>Ryn Hale tips spears with cold iron.</think>\n"
     "<answer>cold iron</answer>\n",
 )
+
+
+def make_trace(query: str, passage: str, answer: str, *, formatted: bool = True) -> Trajectory:
+    """One search, one observation, one answer; built directly, no retrieval."""
+    return Trajectory(spans=[
+        Span("policy_action", "policy", f"<think>Find evidence.</think><search>{query}</search>"),
+        Span("information", "environment", f"<information>{passage}</information>"),
+        Span("policy_action", "policy",
+             ("<think>Use the evidence.</think>" if formatted else "")
+             + f"<answer>{answer}</answer>"),
+    ], terminated=True, termination_reason="answer")
 
 
 class ScriptedPolicy:

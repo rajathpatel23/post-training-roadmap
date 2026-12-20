@@ -6,6 +6,9 @@ Continues a saved LoRA adapter; reward mode and output directory are explicit. F
   - group-relative advantages
   - mu clipped updates on policy tokens only + KL to frozen starting checkpoint
 
+--loss-mode dr_grpo drops the std division in advantages and replaces the
+per-sequence token mean with a fixed denominator (max_actions * max_new_tokens).
+
   PYTHONPATH=search_r1/src python -m search_r1.compare_rewards --help
 """
 
@@ -21,10 +24,10 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 
 from .eval_set import Example, load_corpus_index, load_examples, score_example
 from .grpo import (
-    ADV_EPS,
     build_labels_tensor,
     clipped_surrogate,
     group_advantages,
+    is_tie,
     kl_to_ref,
     policy_token_logprobs,
 )
@@ -84,12 +87,21 @@ def main() -> None:
     )
     parser.add_argument("--reward-mode", choices=("outcome", "outcome_format"), default="outcome")
     parser.add_argument("--format-weight", type=float, default=0.2)
+    parser.add_argument("--loss-mode", choices=("grpo", "dr_grpo"), default="grpo")
+    parser.add_argument(
+        "--max-resamples",
+        type=int,
+        default=0,
+        help="Extra groups to draw for a question whose group ties (0 = off, skip ties)",
+    )
     parser.add_argument("--train-data", default="data/reward_train.jsonl")
     parser.add_argument("--eval-data", default="data/reward_eval.jsonl")
     parser.add_argument("--output-dir", required=True, help="New directory; existing paths are refused")
     args = parser.parse_args()
     if args.steps < 1 or args.group_size < 2 or args.mu_epochs < 1:
         parser.error("steps/mu-epochs must be positive; group-size must be >= 2")
+    if args.max_resamples < 0:
+        parser.error("max-resamples must be >= 0")
     if args.max_actions < 1 or args.max_new_tokens < 1 or args.temperature <= 0:
         parser.error("positive generation budgets and temperature required")
     if not 0 <= args.format_weight <= 1:
@@ -97,6 +109,9 @@ def main() -> None:
 
     if args.temperature != 1.0:
         parser.error("this trainer uses untempered policy logprobs; temperature must be 1")
+    dr_grpo = args.loss_mode == "dr_grpo"
+    # Upper bound on policy tokens in one rollout, shared by every sequence.
+    norm_len = args.max_actions * args.max_new_tokens if dr_grpo else None
     torch.manual_seed(args.seed)
     device = resolve_device()
     root = Path(__file__).resolve().parents[2]
@@ -158,62 +173,74 @@ def main() -> None:
         example = examples[(step - 1) % len(examples)]
         index = load_corpus_index(example.corpus)
 
-        # --- rollouts under current behavior policy ---
-        policy_model.eval()
-        trajs = []
-        rewards = []
-        extracted = []
-        diagnostics = []
-        for g in range(args.group_size):
-            traj = run_rollout(
-                index,
-                policy,
-                question=example.question,
-                max_actions=args.max_actions,
-            )
-            result = score_example(traj, example)
-            trajs.append(traj)
-            reward, diagnostic = training_reward(traj, example.gold, args.reward_mode, args.format_weight)
-            rewards.append(reward)
-            diagnostics.append(diagnostic)
-            extracted.append(result.extracted_answer)
-
-        advantages = group_advantages(rewards)
-        mean_r = sum(rewards) / len(rewards)
-        std_r = float(torch.tensor(rewards).std(unbiased=False))
-        tie = std_r < ADV_EPS
-
-        print(
-            f"step {step} {example.example_id}: rewards={rewards} "
-            f"mean={mean_r:.2f} extracted={extracted}"
-        )
-
         def policy_body(traj) -> str:
             return "".join(s.text for s in traj.spans if s.kind != "prompt")
 
-        if rollout_log_path is not None:
-            for g, (traj, rew, ext) in enumerate(
-                zip(trajs, rewards, extracted, strict=True)
-            ):
-                row = {
-                    "step": step,
-                    "example_id": example.example_id,
-                    "g": g,
-                    "reward": rew,
-                    "extracted_answer": ext,
-                    "termination_reason": traj.termination_reason,
-                    "policy_text": policy_body(traj),
-                    **diagnostics[g],
-                    "trajectory": traj.to_dict(),
-                }
-                with rollout_log_path.open("a", encoding="utf-8") as f:
-                    f.write(json.dumps(row, ensure_ascii=False) + "\n")
+        # --- rollouts under current behavior policy ---
+        # Dynamic sampling (DAPO, adapted to one question per step): if every attempt
+        # ties, redraw a fresh group for the same question, up to --max-resamples
+        # extra times. Every draw is logged; only the last one is trained on.
+        policy_model.eval()
+        for draw in range(1, args.max_resamples + 2):
+            trajs = []
+            rewards = []
+            extracted = []
+            diagnostics = []
+            for g in range(args.group_size):
+                traj = run_rollout(
+                    index,
+                    policy,
+                    question=example.question,
+                    max_actions=args.max_actions,
+                )
+                result = score_example(traj, example)
+                trajs.append(traj)
+                reward, diagnostic = training_reward(traj, example.gold, args.reward_mode, args.format_weight)
+                rewards.append(reward)
+                diagnostics.append(diagnostic)
+                extracted.append(result.extracted_answer)
+
+            mean_r = sum(rewards) / len(rewards)
+            std_r = float(torch.tensor(rewards).std(unbiased=False))
+            tie = is_tie(rewards)
+
+            print(
+                f"step {step} draw {draw} {example.example_id}: rewards={rewards} "
+                f"mean={mean_r:.2f} extracted={extracted}"
+            )
+
+            if rollout_log_path is not None:
+                for g, (traj, rew, ext) in enumerate(
+                    zip(trajs, rewards, extracted, strict=True)
+                ):
+                    row = {
+                        "step": step,
+                        "draw": draw,
+                        "example_id": example.example_id,
+                        "g": g,
+                        "reward": rew,
+                        "extracted_answer": ext,
+                        "termination_reason": traj.termination_reason,
+                        "policy_text": policy_body(traj),
+                        **diagnostics[g],
+                        "trajectory": traj.to_dict(),
+                    }
+                    with rollout_log_path.open("a", encoding="utf-8") as f:
+                        f.write(json.dumps(row, ensure_ascii=False) + "\n")
+
+            if not tie:
+                break
+            if draw <= args.max_resamples:
+                print("  group reward tie: resampling")
+
+        advantages = group_advantages(rewards, scale_by_std=not dr_grpo)
 
         if tie:
             history.append(
                 {
                     "step": step,
                     "example_id": example.example_id,
+                    "draws": draw,
                     "rewards": rewards,
                     "extracted_answers": extracted,
                     "mean_reward": mean_r,
@@ -247,7 +274,9 @@ def main() -> None:
                 ids, labels = build_labels_tensor(owned, device)
                 new_lp = policy_token_logprobs(policy_model, ids, labels)
                 n_elig += int(new_lp.numel())
-                pg_terms.append(clipped_surrogate(new_lp, old_lp, adv, args.eps_clip))
+                pg_terms.append(
+                    clipped_surrogate(new_lp, old_lp, adv, args.eps_clip, norm_len=norm_len)
+                )
                 with torch.no_grad():
                     ref_lp = policy_token_logprobs(ref_model, ids, labels).detach()
                 kl_terms.append(kl_to_ref(new_lp, ref_lp))
@@ -271,6 +300,7 @@ def main() -> None:
         row = {
             "step": step,
             "example_id": example.example_id,
+            "draws": draw,
             "rewards": rewards,
             "extracted_answers": extracted,
             "advantages": advantages,
@@ -295,6 +325,7 @@ def main() -> None:
     tokenizer.save_pretrained(adapter_out)
     meta = {
         "config": vars(args),
+        "norm_len": norm_len,
         "device": device,
         "history": history,
         "starting_adapter": str(adapter),

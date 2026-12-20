@@ -23,7 +23,7 @@ Implement a small immutable corpus, deterministic lexical retrieval, a scripted 
 
 Deliverable: a CPU-only command that produces and saves a complete two-search trajectory. Verify termination, ordering, and observation provenance. This checks infrastructure; a scripted policy is not learning.
 
-Done: `src/search_r1/{corpus,index,retrieve,protocol,trajectory,scripted_policy,rollout}.py`, tests for happy path + empty/malformed/budget, artifact `experiments/luma_scripted_trajectory.json`.
+Done: `src/search_r1/{corpus,index,retrieve,protocol,trajectory,scripted_policy,rollout}.py`, tests for happy path + empty/malformed/budget, artifact `experiments/scripted/luma_scripted_trajectory.json`.
 
 ## 2. Token ownership and masking — core done
 

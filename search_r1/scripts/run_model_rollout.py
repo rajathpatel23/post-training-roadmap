@@ -1,7 +1,7 @@
 """Smoke: one interleaved model rollout on the Luma train question.
 
-  PYTHONPATH=src python -m search_r1.run_model_rollout
-  PYTHONPATH=src python -m search_r1.run_model_rollout --example holdout_codex_guild
+  cd search_r1 && PYTHONPATH=src ../.venv/bin/python scripts/run_model_rollout.py
+  cd search_r1 && PYTHONPATH=src ../.venv/bin/python scripts/run_model_rollout.py --example holdout_codex_guild
 """
 
 from __future__ import annotations
@@ -10,9 +10,9 @@ import argparse
 import json
 from pathlib import Path
 
-from .eval_set import load_examples, load_holdout, load_corpus_index, score_example
-from .model_policy import DEFAULT_MODEL_NAME, HFModelPolicy
-from .rollout import run_rollout
+from search_r1.eval_set import load_examples, load_holdout, load_corpus_index, score_example
+from search_r1.model_policy import DEFAULT_MODEL_NAME, HFModelPolicy
+from search_r1.rollout import run_rollout
 
 
 def main() -> None:
@@ -29,7 +29,7 @@ def main() -> None:
     )
     args = parser.parse_args()
 
-    root = Path(__file__).resolve().parents[2]
+    root = Path(__file__).resolve().parents[1]
     if args.example == "train_luma_city":
         examples = load_examples(root / "data" / "train_luma.jsonl")
         example = examples[0]
@@ -61,7 +61,7 @@ def main() -> None:
     )
     result = score_example(traj, example)
 
-    out_dir = root / "experiments"
+    out_dir = root / "experiments" / "model_rollouts"
     out_dir.mkdir(parents=True, exist_ok=True)
     out_path = out_dir / f"model_rollout_{example.example_id}.json"
     payload = {

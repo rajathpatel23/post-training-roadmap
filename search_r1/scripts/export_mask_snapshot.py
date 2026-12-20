@@ -53,7 +53,8 @@ def main() -> None:
             if 147 <= t.index <= 185
         ],
     }
-    path = root / "experiments" / "mask_snapshot.json"
+    path = root / "experiments" / "token_mask" / "mask_snapshot.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(out, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"wrote {path}")
 

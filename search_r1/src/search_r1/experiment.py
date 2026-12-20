@@ -6,7 +6,7 @@ import math
 from pathlib import Path
 
 from .eval_set import DATA_DIR, assert_gold_not_in_prompt, load_examples
-from .reward_demo import score_conditions
+from .reward import score_conditions
 
 
 def training_reward(traj, gold, mode: str, weight: float) -> tuple[float, dict]:

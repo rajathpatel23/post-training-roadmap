@@ -111,37 +111,3 @@ def run_rollout(
         )
     )
     return traj
-
-
-def _demo() -> None:
-    from pathlib import Path
-
-    from .corpus import Corpus
-    from .scripted_policy import ScriptedPolicy
-
-    root = Path(__file__).resolve().parents[2]
-    corpus = Corpus.from_jsonl(root / "data" / "luma_corpus.jsonl")
-    index = LexicalIndex.from_corpus(corpus)
-    policy = ScriptedPolicy.luma_transcript_1()
-    traj = run_rollout(index, policy)
-
-    out_path = root / "experiments" / "luma_scripted_trajectory.json"
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    traj.save_json(out_path)
-
-    print("termination:", traj.termination_reason)
-    print("spans:")
-    for i, span in enumerate(traj.spans):
-        preview = span.text.replace("\n", "\\n")
-        if len(preview) > 100:
-            preview = preview[:97] + "..."
-        print(f"  {i}: owner={span.owner:12} kind={span.kind:16} {preview}")
-    print()
-    print("=== full transcript (policy + environment, no prompt) ===")
-    body = "".join(s.text for s in traj.spans if s.kind != "prompt")
-    print(body)
-    print(f"saved -> {out_path}")
-
-
-if __name__ == "__main__":
-    _demo()

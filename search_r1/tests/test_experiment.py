@@ -6,7 +6,7 @@ import pytest
 from search_r1.compare_rewards import ROOT, build_plan
 from search_r1.eval_set import DATA_DIR, load_corpus_index
 from search_r1.experiment import load_splits, training_reward
-from search_r1.reward_demo import make_trace
+from search_r1.scripted_policy import make_trace
 from search_r1.retrieve import retrieve
 
 

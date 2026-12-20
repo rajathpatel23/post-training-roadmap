@@ -22,13 +22,30 @@ from .ownership import IGNORE_INDEX, OwnedSequence
 ADV_EPS = 1e-4
 
 
-def group_advantages(rewards: list[float], eps: float = ADV_EPS) -> list[float]:
-    """A_i = (r_i - mean) / (std + eps). Ties → near-zero advantages."""
+def group_advantages(
+    rewards: list[float], eps: float = ADV_EPS, scale_by_std: bool = True
+) -> list[float]:
+    """A_i = r_i - mean, divided by (std + eps) unless scale_by_std is False (Dr. GRPO).
+
+    Ties → zero advantages either way.
+    """
     r = torch.tensor(rewards, dtype=torch.float32)
     if r.numel() == 0:
         return []
-    adv = (r - r.mean()) / (r.std(unbiased=False) + eps)
+    adv = r - r.mean()
+    if scale_by_std:
+        # Dividing by std makes the advantage scale-free: rewards [1, 0, 0, 0]
+        # and [0.2, 0, 0, 0] give nearly the same A_0, so the size of a reward
+        # (e.g. a 0.2 format bonus vs a 1.0 correct answer) stops mattering.
+        # Dr. GRPO turns this off to keep reward magnitudes meaningful.
+        adv = adv / (r.std(unbiased=False) + eps)
     return adv.tolist()
+
+
+def is_tie(rewards: list[float], eps: float = ADV_EPS) -> bool:
+    """True when every attempt scored the same, so all advantages are zero and
+    the step would carry no gradient."""
+    return float(torch.tensor(rewards, dtype=torch.float32).std(unbiased=False)) < eps
 
 
 def policy_token_logprobs(
@@ -60,13 +77,28 @@ def clipped_surrogate(
     old_logprobs: torch.Tensor,
     advantage: float,
     eps_clip: float,
+    norm_len: int | None = None,
 ) -> torch.Tensor:
-    """Mean over tokens of -min(ratio·A, clip(ratio)·A)."""
+    """Per-token -min(ratio·A, clip(ratio)·A), reduced to one scalar.
+
+    norm_len=None: mean over this sequence's tokens (GRPO), so longer sequences
+    get a smaller per-token weight. norm_len=N: sum / N with a constant shared
+    by every sequence (Dr. GRPO), so per-token weight ignores length.
+    """
+    if norm_len is not None and norm_len < 1:
+        raise ValueError("norm_len must be >= 1")
     ratio = torch.exp(new_logprobs - old_logprobs)
     adv = torch.as_tensor(advantage, device=new_logprobs.device, dtype=new_logprobs.dtype)
     s1 = ratio * adv
     s2 = torch.clamp(ratio, 1.0 - eps_clip, 1.0 + eps_clip) * adv
-    return -torch.min(s1, s2).mean()
+    per_token = -torch.min(s1, s2)
+    if norm_len is None:
+        # Each token's gradient is A / len(sequence): a long wrong answer is
+        # penalised less per token than a short one, which can reward rambling.
+        return per_token.mean()
+    # Same denominator for every sequence, so each token's gradient is A / norm_len
+    # regardless of length. Use the max number of policy tokens a rollout can have.
+    return per_token.sum() / norm_len
 
 
 def kl_to_ref(new_logprobs: torch.Tensor, ref_logprobs: torch.Tensor) -> torch.Tensor:

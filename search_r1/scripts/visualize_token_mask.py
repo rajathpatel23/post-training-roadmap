@@ -1,6 +1,6 @@
 """Masking report: interactive HTML + matplotlib PDF/PNG.
 
-Outputs in search_r1/experiments/:
+Outputs in search_r1/experiments/token_mask/:
   mask_visualization.html  — interactive (open in a browser)
   mask_report.pdf / .png
   mask_zoom_boundary.png
@@ -548,7 +548,7 @@ def build_boundary_zoom(path: Path, owned) -> None:
 
 def main() -> None:
     root = Path(__file__).resolve().parents[1]
-    out = root / "experiments"
+    out = root / "experiments" / "token_mask"
     out.mkdir(parents=True, exist_ok=True)
 
     traj, owned, labels = load_trajectory_and_owned(root)

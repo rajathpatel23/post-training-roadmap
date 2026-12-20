@@ -96,27 +96,3 @@ def assert_gold_not_in_prompt(example: Example) -> None:
 
 def normalize_contained(alias: str, prompt: str) -> bool:
     return alias.strip().lower() in prompt.lower()
-
-
-def _demo() -> None:
-    holdout = load_holdout()
-    print(f"holdout examples: {len(holdout)}")
-    for ex in holdout:
-        assert_gold_not_in_prompt(ex)
-        print(
-            f"  {ex.example_id}: hops={ex.hops} gold={list(ex.gold)} "
-            f"prompt_has_gold=False question={ex.question!r}"
-        )
-    # Entity disjointness vs luma train world
-    luma_text = (DATA_DIR / "luma_corpus.jsonl").read_text(encoding="utf-8").lower()
-    holdout_text = (DATA_DIR / "holdout_corpus.jsonl").read_text(encoding="utf-8").lower()
-    luma_markers = ["luma", "mira vale", "orin"]
-    for marker in luma_markers:
-        assert marker not in holdout_text, marker
-        assert marker not in " ".join(ex.question.lower() for ex in holdout)
-    print("disjointness vs luma entities: ok")
-    print(f"holdout corpus tokens check: 'veld' in holdout={('veld' in holdout_text)}")
-
-
-if __name__ == "__main__":
-    _demo()

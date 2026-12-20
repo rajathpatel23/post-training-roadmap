@@ -193,38 +193,3 @@ def load_tokenizer(name: str = DEFAULT_TOKENIZER_NAME, *, local_files_only: bool
     from transformers import AutoTokenizer
 
     return AutoTokenizer.from_pretrained(name, local_files_only=local_files_only)
-
-
-def _demo() -> None:
-    from pathlib import Path
-
-    from .corpus import Corpus
-    from .index import LexicalIndex
-    from .rollout import run_rollout
-    from .scripted_policy import ScriptedPolicy
-
-    root = Path(__file__).resolve().parents[2]
-    index = LexicalIndex.from_corpus(Corpus.from_jsonl(root / "data" / "luma_corpus.jsonl"))
-    traj = run_rollout(index, ScriptedPolicy.luma_transcript_1())
-    tokenizer = load_tokenizer()
-    owned = build_owned_sequence(traj, tokenizer)
-
-    out_path = root / "experiments" / "luma_token_ownership.txt"
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    table = owned.format_table()
-    out_path.write_text(table + "\n", encoding="utf-8")
-
-    print(table)
-    print(f"saved -> {out_path}")
-
-    print("\n--- first information-region tokens (should all be environment / loss_tgt=no) ---")
-    info = [t for t in owned.tokens if t.kind == "information"]
-    for t in info[:15]:
-        print(
-            f"{t.index:4d}  {t.token_str!r:20}  owner={t.owner}  "
-            f"loss_tgt={'yes' if t.owner == 'policy' else 'no'}"
-        )
-
-
-if __name__ == "__main__":
-    _demo()

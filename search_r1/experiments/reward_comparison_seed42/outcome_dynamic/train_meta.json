@@ -1,0 +1,973 @@
+{
+  "config": {
+    "model": "Qwen/Qwen2.5-0.5B-Instruct",
+    "adapter": "experiments/grpo/adapter",
+    "steps": 6,
+    "group_size": 4,
+    "mu_epochs": 2,
+    "eps_clip": 0.2,
+    "kl_beta": 0.01,
+    "lr": 5e-06,
+    "temperature": 1.0,
+    "max_actions": 3,
+    "max_new_tokens": 128,
+    "max_grad_norm": 1.0,
+    "seed": 42,
+    "rollout_log": null,
+    "reward_mode": "outcome",
+    "format_weight": 0.2,
+    "loss_mode": "grpo",
+    "max_resamples": 3,
+    "train_data": "data/reward_train.jsonl",
+    "eval_data": "data/reward_eval.jsonl",
+    "output_dir": "experiments/reward_comparison_seed42/outcome_dynamic"
+  },
+  "norm_len": null,
+  "device": "mps",
+  "history": [
+    {
+      "step": 1,
+      "example_id": "reward_train_0",
+      "draws": 1,
+      "rewards": [
+        1.0,
+        1.0,
+        0.0,
+        1.0
+      ],
+      "extracted_answers": [
+        "Pelor",
+        "Pelor",
+        "Tavi Reed",
+        "Pelor"
+      ],
+      "advantages": [
+        0.5772169828414917,
+        0.5772169828414917,
+        -1.731650948524475,
+        0.5772169828414917
+      ],
+      "mean_reward": 0.75,
+      "reward_std": 0.4330126941204071,
+      "skipped_tie": false,
+      "diagnostics": [
+        {
+          "correctness": 1.0,
+          "format_valid": true
+        },
+        {
+          "correctness": 1.0,
+          "format_valid": false
+        },
+        {
+          "correctness": 0.0,
+          "format_valid": false
+        },
+        {
+          "correctness": 1.0,
+          "format_valid": false
+        }
+      ],
+      "loss": -0.01024627685546875,
+      "pg_loss": -0.01025390625,
+      "kl": 0.0007781982421875,
+      "n_eligible": 391
+    },
+    {
+      "step": 2,
+      "example_id": "reward_train_1",
+      "draws": 2,
+      "rewards": [
+        1.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      "extracted_answers": [
+        "Soren",
+        null,
+        "Soren",
+        null
+      ],
+      "advantages": [
+        0.9998000264167786,
+        -0.9998000264167786,
+        0.9998000264167786,
+        -0.9998000264167786
+      ],
+      "mean_reward": 0.5,
+      "reward_std": 0.5,
+      "skipped_tie": false,
+      "diagnostics": [
+        {
+          "correctness": 1.0,
+          "format_valid": true
+        },
+        {
+          "correctness": 0.0,
+          "format_valid": false
+        },
+        {
+          "correctness": 1.0,
+          "format_valid": true
+        },
+        {
+          "correctness": 0.0,
+          "format_valid": false
+        }
+      ],
+      "loss": -0.004268646240234375,
+      "pg_loss": -0.0042724609375,
+      "kl": 0.0004467964172363281,
+      "n_eligible": 746
+    },
+    {
+      "step": 3,
+      "example_id": "reward_train_2",
+      "draws": 1,
+      "rewards": [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      "extracted_answers": [
+        "Ivo Fern</charted to doc 1(to check Ivo fern)",
+        "Talun",
+        "Linthiclus, South Africa.",
+        null
+      ],
+      "advantages": [
+        -0.5772169828414917,
+        1.731650948524475,
+        -0.5772169828414917,
+        -0.5772169828414917
+      ],
+      "mean_reward": 0.25,
+      "reward_std": 0.4330126941204071,
+      "skipped_tie": false,
+      "diagnostics": [
+        {
+          "correctness": 0.0,
+          "format_valid": false
+        },
+        {
+          "correctness": 1.0,
+          "format_valid": true
+        },
+        {
+          "correctness": 0.0,
+          "format_valid": false
+        },
+        {
+          "correctness": 0.0,
+          "format_valid": false
+        }
+      ],
+      "loss": -0.00400543212890625,
+      "pg_loss": -0.0040283203125,
+      "kl": 0.002166748046875,
+      "n_eligible": 581
+    },
+    {
+      "step": 4,
+      "example_id": "reward_train_3",
+      "draws": 4,
+      "rewards": [
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      "extracted_answers": [
+        null,
+        "Leni Ash",
+        "Westrin",
+        null
+      ],
+      "advantages": [
+        -0.5772169828414917,
+        -0.5772169828414917,
+        1.731650948524475,
+        -0.5772169828414917
+      ],
+      "mean_reward": 0.25,
+      "reward_std": 0.4330126941204071,
+      "skipped_tie": false,
+      "diagnostics": [
+        {
+          "correctness": 0.0,
+          "format_valid": false
+        },
+        {
+          "correctness": 0.0,
+          "format_valid": true
+        },
+        {
+          "correctness": 1.0,
+          "format_valid": true
+        },
+        {
+          "correctness": 0.0,
+          "format_valid": false
+        }
+      ],
+      "loss": -0.00435638427734375,
+      "pg_loss": -0.00439453125,
+      "kl": 0.003734588623046875,
+      "n_eligible": 262
+    },
+    {
+      "step": 5,
+      "example_id": "reward_train_4",
+      "draws": 1,
+      "rewards": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "extracted_answers": [
+        "yara",
+        "Pavo Elm",
+        null,
+        "yarok"
+      ],
+      "advantages": [
+        -0.5772169828414917,
+        -0.5772169828414917,
+        -0.5772169828414917,
+        1.731650948524475
+      ],
+      "mean_reward": 0.25,
+      "reward_std": 0.4330126941204071,
+      "skipped_tie": false,
+      "diagnostics": [
+        {
+          "correctness": 0.0,
+          "format_valid": true
+        },
+        {
+          "correctness": 0.0,
+          "format_valid": false
+        },
+        {
+          "correctness": 0.0,
+          "format_valid": false
+        },
+        {
+          "correctness": 1.0,
+          "format_valid": false
+        }
+      ],
+      "loss": -0.001544952392578125,
+      "pg_loss": -0.0015869140625,
+      "kl": 0.004215240478515625,
+      "n_eligible": 517
+    },
+    {
+      "step": 6,
+      "example_id": "reward_train_5",
+      "draws": 2,
+      "rewards": [
+        1.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      "extracted_answers": [
+        "Belmar",
+        null,
+        "Belmar",
+        "Zena Pierce Pine"
+      ],
+      "advantages": [
+        0.9998000264167786,
+        -0.9998000264167786,
+        0.9998000264167786,
+        -0.9998000264167786
+      ],
+      "mean_reward": 0.5,
+      "reward_std": 0.5,
+      "skipped_tie": false,
+      "diagnostics": [
+        {
+          "correctness": 1.0,
+          "format_valid": true
+        },
+        {
+          "correctness": 0.0,
+          "format_valid": false
+        },
+        {
+          "correctness": 1.0,
+          "format_valid": false
+        },
+        {
+          "correctness": 0.0,
+          "format_valid": true
+        }
+      ],
+      "loss": -0.0021076202392578125,
+      "pg_loss": -0.002197265625,
+      "kl": 0.00901031494140625,
+      "n_eligible": 299
+    }
+  ],
+  "starting_adapter": "/Users/rajatpatel/work/post-training-roadmap/search_r1/experiments/grpo/adapter",
+  "starting_adapter_hashes": {
+    "adapter_config.json": "e3901a60ce5b812b5737511199be032f5b5a535923a9c8f43c2587bd8616d434",
+    "adapter_model.safetensors": "58b0894be325a04d9474a6b483f8aede58079298815f6cc9c4c1036f4627ef15",
+    "tokenizer.json": "3fd169731d2cbde95e10bf356d66d5997fd885dd8dbb6fb4684da3f23b2585d8",
+    "tokenizer_config.json": "47bfa3e7727312946b29ac10d6dd0672d63cf7815b2a160b9523872040d2e536",
+    "chat_template.jinja": "cd8e9439f0570856fd70470bf8889ebd8b5d1107207f67a5efb46e342330527f"
+  },
+  "data_hashes": {
+    "/Users/rajatpatel/work/post-training-roadmap/search_r1/data/reward_train.jsonl": "993eca556dce887d52a09feab8b0aa135dd76a8f64deeb675bd67e2714b290d9",
+    "/Users/rajatpatel/work/post-training-roadmap/search_r1/data/reward_eval.jsonl": "c360f438d516af2fcc8618e4226dc402c042bb496178803b240bbd1b03a3f743"
+  },
+  "initial_evaluation": {
+    "count": 4,
+    "accuracy": 0.75,
+    "format_valid_rate": 0.75,
+    "mean_search_calls": 2.25,
+    "failure_rate": 0.25,
+    "cases": [
+      {
+        "example_id": "reward_eval_0",
+        "correctness": 1.0,
+        "format_valid": true,
+        "search_calls": 2,
+        "termination": "answer",
+        "trajectory": {
+          "terminated": true,
+          "termination_reason": "answer",
+          "full_text": "<|im_start|>system\nYou are Qwen, created by Alibaba Cloud. You are a helpful assistant.<|im_end|>\n<|im_start|>user\nAnswer the given question. You must conduct reasoning inside <think> and </think> first every time you get new information. After reasoning, if you find you lack some knowledge, you can call a search engine by <search> query </search> and it will return the top searched results between <information> and </information>. You can search as many times as you want. If you find no further external knowledge needed, you can directly provide the answer inside <answer> and </answer>, without detailed illustrations. For example, <answer> Beijing </answer>. Question: What city is the inventor of the Glimmer bell from?\n<|im_end|>\n<|im_start|>assistant\n<think>I need who the inventor of the Glimmer bell is.</think>\n<search>Glimmer bell</search>\n<information>\nDoc 1(Title: Glimmer bell) The Glimmer bell was invented by Neri Birch.\n</information>\n<think>Neri Birch is the inventor.</think>\n<search>Neri Birch</search>\n<information>\nDoc 1(Title: Neri Birch) Neri Birch is from the city of Cavren.\n</information>\n<think>Cavren is the city where Neri Birch lives.</think>\n<answer>Cavren</answer>\n",
+          "spans": [
+            {
+              "kind": "prompt",
+              "owner": "prompt",
+              "text": "<|im_start|>system\nYou are Qwen, created by Alibaba Cloud. You are a helpful assistant.<|im_end|>\n<|im_start|>user\nAnswer the given question. You must conduct reasoning inside <think> and </think> first every time you get new information. After reasoning, if you find you lack some knowledge, you can call a search engine by <search> query </search> and it will return the top searched results between <information> and </information>. You can search as many times as you want. If you find no further external knowledge needed, you can directly provide the answer inside <answer> and </answer>, without detailed illustrations. For example, <answer> Beijing </answer>. Question: What city is the inventor of the Glimmer bell from?\n<|im_end|>\n<|im_start|>assistant\n",
+              "meta": {}
+            },
+            {
+              "kind": "policy_action",
+              "owner": "policy",
+              "text": "<think>I need who the inventor of the Glimmer bell is.</think>\n<search>Glimmer bell</search>\n",
+              "meta": {
+                "action_index": 0
+              }
+            },
+            {
+              "kind": "information",
+              "owner": "environment",
+              "text": "<information>\nDoc 1(Title: Glimmer bell) The Glimmer bell was invented by Neri Birch.\n</information>\n",
+              "meta": {
+                "query": "Glimmer bell",
+                "doc_ids": [
+                  "0A"
+                ],
+                "scores": [
+                  2
+                ]
+              }
+            },
+            {
+              "kind": "policy_action",
+              "owner": "policy",
+              "text": "<think>Neri Birch is the inventor.</think>\n<search>Neri Birch</search>\n",
+              "meta": {
+                "action_index": 1
+              }
+            },
+            {
+              "kind": "information",
+              "owner": "environment",
+              "text": "<information>\nDoc 1(Title: Neri Birch) Neri Birch is from the city of Cavren.\n</information>\n",
+              "meta": {
+                "query": "Neri Birch",
+                "doc_ids": [
+                  "0B"
+                ],
+                "scores": [
+                  2
+                ]
+              }
+            },
+            {
+              "kind": "policy_action",
+              "owner": "policy",
+              "text": "<think>Cavren is the city where Neri Birch lives.</think>\n<answer>Cavren</answer>\n",
+              "meta": {
+                "action_index": 2,
+                "extracted_answer": "Cavren"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "example_id": "reward_eval_1",
+        "correctness": 0.0,
+        "format_valid": false,
+        "search_calls": 3,
+        "termination": "budget_exhausted",
+        "trajectory": {
+          "terminated": true,
+          "termination_reason": "budget_exhausted",
+          "full_text": "<|im_start|>system\nYou are Qwen, created by Alibaba Cloud. You are a helpful assistant.<|im_end|>\n<|im_start|>user\nAnswer the given question. You must conduct reasoning inside <think> and </think> first every time you get new information. After reasoning, if you find you lack some knowledge, you can call a search engine by <search> query </search> and it will return the top searched results between <information> and </information>. You can search as many times as you want. If you find no further external knowledge needed, you can directly provide the answer inside <answer> and </answer>, without detailed illustrations. For example, <answer> Beijing </answer>. Question: What city is the inventor of the Hollow prism from?\n<|im_end|>\n<|im_start|>assistant\n<think>I need who the inventor of the Hollow prism is.</think>\n<search>Hollow prism</search>\n<information>\nDoc 1(Title: Hollow prism) The Hollow prism was invented by Ova Cedar.\n</information>\n<think>I need the inventor.</think>\n<search>Ova Cedar</search>\n<information>\nDoc 1(Title: Ova Cedar) Ova Cedar is from the city of Delsin.\n</information>\n<think>I need the city.</think>\n<search>Delsin</search>\n<information>\nDoc 1(Title: Ova Cedar) Ova Cedar is from the city of Delsin.\n</information>\n",
+          "spans": [
+            {
+              "kind": "prompt",
+              "owner": "prompt",
+              "text": "<|im_start|>system\nYou are Qwen, created by Alibaba Cloud. You are a helpful assistant.<|im_end|>\n<|im_start|>user\nAnswer the given question. You must conduct reasoning inside <think> and </think> first every time you get new information. After reasoning, if you find you lack some knowledge, you can call a search engine by <search> query </search> and it will return the top searched results between <information> and </information>. You can search as many times as you want. If you find no further external knowledge needed, you can directly provide the answer inside <answer> and </answer>, without detailed illustrations. For example, <answer> Beijing </answer>. Question: What city is the inventor of the Hollow prism from?\n<|im_end|>\n<|im_start|>assistant\n",
+              "meta": {}
+            },
+            {
+              "kind": "policy_action",
+              "owner": "policy",
+              "text": "<think>I need who the inventor of the Hollow prism is.</think>\n<search>Hollow prism</search>\n",
+              "meta": {
+                "action_index": 0
+              }
+            },
+            {
+              "kind": "information",
+              "owner": "environment",
+              "text": "<information>\nDoc 1(Title: Hollow prism) The Hollow prism was invented by Ova Cedar.\n</information>\n",
+              "meta": {
+                "query": "Hollow prism",
+                "doc_ids": [
+                  "1A"
+                ],
+                "scores": [
+                  2
+                ]
+              }
+            },
+            {
+              "kind": "policy_action",
+              "owner": "policy",
+              "text": "<think>I need the inventor.</think>\n<search>Ova Cedar</search>\n",
+              "meta": {
+                "action_index": 1
+              }
+            },
+            {
+              "kind": "information",
+              "owner": "environment",
+              "text": "<information>\nDoc 1(Title: Ova Cedar) Ova Cedar is from the city of Delsin.\n</information>\n",
+              "meta": {
+                "query": "Ova Cedar",
+                "doc_ids": [
+                  "1B"
+                ],
+                "scores": [
+                  2
+                ]
+              }
+            },
+            {
+              "kind": "policy_action",
+              "owner": "policy",
+              "text": "<think>I need the city.</think>\n<search>Delsin</search>\n",
+              "meta": {
+                "action_index": 2
+              }
+            },
+            {
+              "kind": "information",
+              "owner": "environment",
+              "text": "<information>\nDoc 1(Title: Ova Cedar) Ova Cedar is from the city of Delsin.\n</information>\n",
+              "meta": {
+                "query": "Delsin",
+                "doc_ids": [
+                  "1B"
+                ],
+                "scores": [
+                  1
+                ]
+              }
+            },
+            {
+              "kind": "budget_exhausted",
+              "owner": "environment",
+              "text": "",
+              "meta": {
+                "max_actions": 3
+              }
+            }
+          ]
+        }
+      },
+      {
+        "example_id": "reward_eval_2",
+        "correctness": 1.0,
+        "format_valid": true,
+        "search_calls": 2,
+        "termination": "answer",
+        "trajectory": {
+          "terminated": true,
+          "termination_reason": "answer",
+          "full_text": "<|im_start|>system\nYou are Qwen, created by Alibaba Cloud. You are a helpful assistant.<|im_end|>\n<|im_start|>user\nAnswer the given question. You must conduct reasoning inside <think> and </think> first every time you get new information. After reasoning, if you find you lack some knowledge, you can call a search engine by <search> query </search> and it will return the top searched results between <information> and </information>. You can search as many times as you want. If you find no further external knowledge needed, you can directly provide the answer inside <answer> and </answer>, without detailed illustrations. For example, <answer> Beijing </answer>. Question: What city is the inventor of the Ivory wheel from?\n<|im_end|>\n<|im_start|>assistant\n<think>I need the inventor of the Ivory wheel, then that person's city.</think>\n<search>Ivory wheel</search>\n<information>\nDoc 1(Title: Ivory wheel) The Ivory wheel was invented by Ravi Alder.\n</information>\n<think>Ravi Alder invented the Ivory wheel. I need Ravi Alder\u2019s city.</think>\n<search>Ravi Alder city</search>\n<information>\nDoc 1(Title: Ravi Alder) Ravi Alder is from the city of Fenlor.\n</information>\n<think>Ravi Alder is from Fenlor, so I need Fenlor.</think>\n<answer>Fenlor</answer>\n",
+          "spans": [
+            {
+              "kind": "prompt",
+              "owner": "prompt",
+              "text": "<|im_start|>system\nYou are Qwen, created by Alibaba Cloud. You are a helpful assistant.<|im_end|>\n<|im_start|>user\nAnswer the given question. You must conduct reasoning inside <think> and </think> first every time you get new information. After reasoning, if you find you lack some knowledge, you can call a search engine by <search> query </search> and it will return the top searched results between <information> and </information>. You can search as many times as you want. If you find no further external knowledge needed, you can directly provide the answer inside <answer> and </answer>, without detailed illustrations. For example, <answer> Beijing </answer>. Question: What city is the inventor of the Ivory wheel from?\n<|im_end|>\n<|im_start|>assistant\n",
+              "meta": {}
+            },
+            {
+              "kind": "policy_action",
+              "owner": "policy",
+              "text": "<think>I need the inventor of the Ivory wheel, then that person's city.</think>\n<search>Ivory wheel</search>\n",
+              "meta": {
+                "action_index": 0
+              }
+            },
+            {
+              "kind": "information",
+              "owner": "environment",
+              "text": "<information>\nDoc 1(Title: Ivory wheel) The Ivory wheel was invented by Ravi Alder.\n</information>\n",
+              "meta": {
+                "query": "Ivory wheel",
+                "doc_ids": [
+                  "2A"
+                ],
+                "scores": [
+                  2
+                ]
+              }
+            },
+            {
+              "kind": "policy_action",
+              "owner": "policy",
+              "text": "<think>Ravi Alder invented the Ivory wheel. I need Ravi Alder\u2019s city.</think>\n<search>Ravi Alder city</search>\n",
+              "meta": {
+                "action_index": 1
+              }
+            },
+            {
+              "kind": "information",
+              "owner": "environment",
+              "text": "<information>\nDoc 1(Title: Ravi Alder) Ravi Alder is from the city of Fenlor.\n</information>\n",
+              "meta": {
+                "query": "Ravi Alder city",
+                "doc_ids": [
+                  "2B"
+                ],
+                "scores": [
+                  3
+                ]
+              }
+            },
+            {
+              "kind": "policy_action",
+              "owner": "policy",
+              "text": "<think>Ravi Alder is from Fenlor, so I need Fenlor.</think>\n<answer>Fenlor</answer>\n",
+              "meta": {
+                "action_index": 2,
+                "extracted_answer": "Fenlor"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "example_id": "reward_eval_3",
+        "correctness": 1.0,
+        "format_valid": true,
+        "search_calls": 2,
+        "termination": "answer",
+        "trajectory": {
+          "terminated": true,
+          "termination_reason": "answer",
+          "full_text": "<|im_start|>system\nYou are Qwen, created by Alibaba Cloud. You are a helpful assistant.<|im_end|>\n<|im_start|>user\nAnswer the given question. You must conduct reasoning inside <think> and </think> first every time you get new information. After reasoning, if you find you lack some knowledge, you can call a search engine by <search> query </search> and it will return the top searched results between <information> and </information>. You can search as many times as you want. If you find no further external knowledge needed, you can directly provide the answer inside <answer> and </answer>, without detailed illustrations. For example, <answer> Beijing </answer>. Question: What city is the inventor of the Jasper harp from?\n<|im_end|>\n<|im_start|>assistant\n<think>I need who invented the Jasper harp, then Jasper harp creator's name.</think>\n<search>Jasper harp</search>\n<information>\nDoc 1(Title: Jasper harp) The Jasper harp was invented by Sumi Willow.\n</information>\n<think>The inventor is Sumi Willow. I still need Sumi Willow's name.</think>\n<search>Sumi Willow</search>\n<information>\nDoc 1(Title: Sumi Willow) Sumi Willow is from the city of Gavren.\n</information>\n<think>Sumi Willow is from Gavren, so I need Gavren.</think>\n<answer>Gavren</answer>\n",
+          "spans": [
+            {
+              "kind": "prompt",
+              "owner": "prompt",
+              "text": "<|im_start|>system\nYou are Qwen, created by Alibaba Cloud. You are a helpful assistant.<|im_end|>\n<|im_start|>user\nAnswer the given question. You must conduct reasoning inside <think> and </think> first every time you get new information. After reasoning, if you find you lack some knowledge, you can call a search engine by <search> query </search> and it will return the top searched results between <information> and </information>. You can search as many times as you want. If you find no further external knowledge needed, you can directly provide the answer inside <answer> and </answer>, without detailed illustrations. For example, <answer> Beijing </answer>. Question: What city is the inventor of the Jasper harp from?\n<|im_end|>\n<|im_start|>assistant\n",
+              "meta": {}
+            },
+            {
+              "kind": "policy_action",
+              "owner": "policy",
+              "text": "<think>I need who invented the Jasper harp, then Jasper harp creator's name.</think>\n<search>Jasper harp</search>\n",
+              "meta": {
+                "action_index": 0
+              }
+            },
+            {
+              "kind": "information",
+              "owner": "environment",
+              "text": "<information>\nDoc 1(Title: Jasper harp) The Jasper harp was invented by Sumi Willow.\n</information>\n",
+              "meta": {
+                "query": "Jasper harp",
+                "doc_ids": [
+                  "3A"
+                ],
+                "scores": [
+                  2
+                ]
+              }
+            },
+            {
+              "kind": "policy_action",
+              "owner": "policy",
+              "text": "<think>The inventor is Sumi Willow. I still need Sumi Willow's name.</think>\n<search>Sumi Willow</search>\n",
+              "meta": {
+                "action_index": 1
+              }
+            },
+            {
+              "kind": "information",
+              "owner": "environment",
+              "text": "<information>\nDoc 1(Title: Sumi Willow) Sumi Willow is from the city of Gavren.\n</information>\n",
+              "meta": {
+                "query": "Sumi Willow",
+                "doc_ids": [
+                  "3B"
+                ],
+                "scores": [
+                  2
+                ]
+              }
+            },
+            {
+              "kind": "policy_action",
+              "owner": "policy",
+              "text": "<think>Sumi Willow is from Gavren, so I need Gavren.</think>\n<answer>Gavren</answer>\n",
+              "meta": {
+                "action_index": 2,
+                "extracted_answer": "Gavren"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "final_evaluation": {
+    "count": 4,
+    "accuracy": 0.5,
+    "format_valid_rate": 0.75,
+    "mean_search_calls": 2.25,
+    "failure_rate": 0.25,
+    "cases": [
+      {
+        "example_id": "reward_eval_0",
+        "correctness": 0.0,
+        "format_valid": false,
+        "search_calls": 3,
+        "termination": "budget_exhausted",
+        "trajectory": {
+          "terminated": true,
+          "termination_reason": "budget_exhausted",
+          "full_text": "<|im_start|>system\nYou are Qwen, created by Alibaba Cloud. You are a helpful assistant.<|im_end|>\n<|im_start|>user\nAnswer the given question. You must conduct reasoning inside <think> and </think> first every time you get new information. After reasoning, if you find you lack some knowledge, you can call a search engine by <search> query </search> and it will return the top searched results between <information> and </information>. You can search as many times as you want. If you find no further external knowledge needed, you can directly provide the answer inside <answer> and </answer>, without detailed illustrations. For example, <answer> Beijing </answer>. Question: What city is the inventor of the Glimmer bell from?\n<|im_end|>\n<|im_start|>assistant\n<think>I need the inventor of the Glimmer bell, then that person's city.</think>\n<search>Glimmer bell</search>\n<information>\nDoc 1(Title: Glimmer bell) The Glimmer bell was invented by Neri Birch.\n</information>\n<think>The inventor is Neri Birch. I still need Birch's city.</think>\n<search>Neri Birch city</search>\n<information>\nDoc 1(Title: Neri Birch) Neri Birch is from the city of Cavren.\n</information>\n<think>Neri Birch is from Cavren. I need Cavren.</think>\n<search>Cavren</search>\n<information>\nDoc 1(Title: Neri Birch) Neri Birch is from the city of Cavren.\n</information>\n",
+          "spans": [
+            {
+              "kind": "prompt",
+              "owner": "prompt",
+              "text": "<|im_start|>system\nYou are Qwen, created by Alibaba Cloud. You are a helpful assistant.<|im_end|>\n<|im_start|>user\nAnswer the given question. You must conduct reasoning inside <think> and </think> first every time you get new information. After reasoning, if you find you lack some knowledge, you can call a search engine by <search> query </search> and it will return the top searched results between <information> and </information>. You can search as many times as you want. If you find no further external knowledge needed, you can directly provide the answer inside <answer> and </answer>, without detailed illustrations. For example, <answer> Beijing </answer>. Question: What city is the inventor of the Glimmer bell from?\n<|im_end|>\n<|im_start|>assistant\n",
+              "meta": {}
+            },
+            {
+              "kind": "policy_action",
+              "owner": "policy",
+              "text": "<think>I need the inventor of the Glimmer bell, then that person's city.</think>\n<search>Glimmer bell</search>\n",
+              "meta": {
+                "action_index": 0
+              }
+            },
+            {
+              "kind": "information",
+              "owner": "environment",
+              "text": "<information>\nDoc 1(Title: Glimmer bell) The Glimmer bell was invented by Neri Birch.\n</information>\n",
+              "meta": {
+                "query": "Glimmer bell",
+                "doc_ids": [
+                  "0A"
+                ],
+                "scores": [
+                  2
+                ]
+              }
+            },
+            {
+              "kind": "policy_action",
+              "owner": "policy",
+              "text": "<think>The inventor is Neri Birch. I still need Birch's city.</think>\n<search>Neri Birch city</search>\n",
+              "meta": {
+                "action_index": 1
+              }
+            },
+            {
+              "kind": "information",
+              "owner": "environment",
+              "text": "<information>\nDoc 1(Title: Neri Birch) Neri Birch is from the city of Cavren.\n</information>\n",
+              "meta": {
+                "query": "Neri Birch city",
+                "doc_ids": [
+                  "0B"
+                ],
+                "scores": [
+                  3
+                ]
+              }
+            },
+            {
+              "kind": "policy_action",
+              "owner": "policy",
+              "text": "<think>Neri Birch is from Cavren. I need Cavren.</think>\n<search>Cavren</search>\n",
+              "meta": {
+                "action_index": 2
+              }
+            },
+            {
+              "kind": "information",
+              "owner": "environment",
+              "text": "<information>\nDoc 1(Title: Neri Birch) Neri Birch is from the city of Cavren.\n</information>\n",
+              "meta": {
+                "query": "Cavren",
+                "doc_ids": [
+                  "0B"
+                ],
+                "scores": [
+                  1
+                ]
+              }
+            },
+            {
+              "kind": "budget_exhausted",
+              "owner": "environment",
+              "text": "",
+              "meta": {
+                "max_actions": 3
+              }
+            }
+          ]
+        }
+      },
+      {
+        "example_id": "reward_eval_1",
+        "correctness": 1.0,
+        "format_valid": true,
+        "search_calls": 2,
+        "termination": "answer",
+        "trajectory": {
+          "terminated": true,
+          "termination_reason": "answer",
+          "full_text": "<|im_start|>system\nYou are Qwen, created by Alibaba Cloud. You are a helpful assistant.<|im_end|>\n<|im_start|>user\nAnswer the given question. You must conduct reasoning inside <think> and </think> first every time you get new information. After reasoning, if you find you lack some knowledge, you can call a search engine by <search> query </search> and it will return the top searched results between <information> and </information>. You can search as many times as you want. If you find no further external knowledge needed, you can directly provide the answer inside <answer> and </answer>, without detailed illustrations. For example, <answer> Beijing </answer>. Question: What city is the inventor of the Hollow prism from?\n<|im_end|>\n<|im_start|>assistant\n<think>I need the inventor of the Hollow prism, then that person's city.</think>\n<search>Hollow prism</search>\n<information>\nDoc 1(Title: Hollow prism) The Hollow prism was invented by Ova Cedar.\n</information>\n<think>The inventor is Ova Cedar. I don't have enough information to determine Ova Cedar's city yet. I also need Ova Cedar's name.</think>\n<search>Ova Cedar</search>\n<information>\nDoc 1(Title: Ova Cedar) Ova Cedar is from the city of Delsin.\n</information>\n<think>Ova Cedar is from Delsin.</think>\n<answer>Delsin</answer>\n",
+          "spans": [
+            {
+              "kind": "prompt",
+              "owner": "prompt",
+              "text": "<|im_start|>system\nYou are Qwen, created by Alibaba Cloud. You are a helpful assistant.<|im_end|>\n<|im_start|>user\nAnswer the given question. You must conduct reasoning inside <think> and </think> first every time you get new information. After reasoning, if you find you lack some knowledge, you can call a search engine by <search> query </search> and it will return the top searched results between <information> and </information>. You can search as many times as you want. If you find no further external knowledge needed, you can directly provide the answer inside <answer> and </answer>, without detailed illustrations. For example, <answer> Beijing </answer>. Question: What city is the inventor of the Hollow prism from?\n<|im_end|>\n<|im_start|>assistant\n",
+              "meta": {}
+            },
+            {
+              "kind": "policy_action",
+              "owner": "policy",
+              "text": "<think>I need the inventor of the Hollow prism, then that person's city.</think>\n<search>Hollow prism</search>\n",
+              "meta": {
+                "action_index": 0
+              }
+            },
+            {
+              "kind": "information",
+              "owner": "environment",
+              "text": "<information>\nDoc 1(Title: Hollow prism) The Hollow prism was invented by Ova Cedar.\n</information>\n",
+              "meta": {
+                "query": "Hollow prism",
+                "doc_ids": [
+                  "1A"
+                ],
+                "scores": [
+                  2
+                ]
+              }
+            },
+            {
+              "kind": "policy_action",
+              "owner": "policy",
+              "text": "<think>The inventor is Ova Cedar. I don't have enough information to determine Ova Cedar's city yet. I also need Ova Cedar's name.</think>\n<search>Ova Cedar</search>\n",
+              "meta": {
+                "action_index": 1
+              }
+            },
+            {
+              "kind": "information",
+              "owner": "environment",
+              "text": "<information>\nDoc 1(Title: Ova Cedar) Ova Cedar is from the city of Delsin.\n</information>\n",
+              "meta": {
+                "query": "Ova Cedar",
+                "doc_ids": [
+                  "1B"
+                ],
+                "scores": [
+                  2
+                ]
+              }
+            },
+            {
+              "kind": "policy_action",
+              "owner": "policy",
+              "text": "<think>Ova Cedar is from Delsin.</think>\n<answer>Delsin</answer>\n",
+              "meta": {
+                "action_index": 2,
+                "extracted_answer": "Delsin"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "example_id": "reward_eval_2",
+        "correctness": 0.0,
+        "format_valid": true,
+        "search_calls": 2,
+        "termination": "answer",
+        "trajectory": {
+          "terminated": true,
+          "termination_reason": "answer",
+          "full_text": "<|im_start|>system\nYou are Qwen, created by Alibaba Cloud. You are a helpful assistant.<|im_end|>\n<|im_start|>user\nAnswer the given question. You must conduct reasoning inside <think> and </think> first every time you get new information. After reasoning, if you find you lack some knowledge, you can call a search engine by <search> query </search> and it will return the top searched results between <information> and </information>. You can search as many times as you want. If you find no further external knowledge needed, you can directly provide the answer inside <answer> and </answer>, without detailed illustrations. For example, <answer> Beijing </answer>. Question: What city is the inventor of the Ivory wheel from?\n<|im_end|>\n<|im_start|>assistant\n<think>I need the inventor's name, then that person's name, then someone who invented the Ivory wheel.</think>\n<search>iVory wheel</search>\n<information>\nDoc 1(Title: Ivory wheel) The Ivory wheel was invented by Ravi Alder.\n</information>\n<think>The inventor is Ravi Alder. I need Alder's name, then someone who invented the Ivory wheel.</think>\n<search>Ravi Alder</search>\n<information>\nDoc 1(Title: Ravi Alder) Ravi Alder is from the city of Fenlor.\n</information>\n<think>Ravi Alder is from Fenlor, so I need Alder's name.</think>\n<answer>Ravi Alder</answer>\n",
+          "spans": [
+            {
+              "kind": "prompt",
+              "owner": "prompt",
+              "text": "<|im_start|>system\nYou are Qwen, created by Alibaba Cloud. You are a helpful assistant.<|im_end|>\n<|im_start|>user\nAnswer the given question. You must conduct reasoning inside <think> and </think> first every time you get new information. After reasoning, if you find you lack some knowledge, you can call a search engine by <search> query </search> and it will return the top searched results between <information> and </information>. You can search as many times as you want. If you find no further external knowledge needed, you can directly provide the answer inside <answer> and </answer>, without detailed illustrations. For example, <answer> Beijing </answer>. Question: What city is the inventor of the Ivory wheel from?\n<|im_end|>\n<|im_start|>assistant\n",
+              "meta": {}
+            },
+            {
+              "kind": "policy_action",
+              "owner": "policy",
+              "text": "<think>I need the inventor's name, then that person's name, then someone who invented the Ivory wheel.</think>\n<search>iVory wheel</search>\n",
+              "meta": {
+                "action_index": 0
+              }
+            },
+            {
+              "kind": "information",
+              "owner": "environment",
+              "text": "<information>\nDoc 1(Title: Ivory wheel) The Ivory wheel was invented by Ravi Alder.\n</information>\n",
+              "meta": {
+                "query": "iVory wheel",
+                "doc_ids": [
+                  "2A"
+                ],
+                "scores": [
+                  2
+                ]
+              }
+            },
+            {
+              "kind": "policy_action",
+              "owner": "policy",
+              "text": "<think>The inventor is Ravi Alder. I need Alder's name, then someone who invented the Ivory wheel.</think>\n<search>Ravi Alder</search>\n",
+              "meta": {
+                "action_index": 1
+              }
+            },
+            {
+              "kind": "information",
+              "owner": "environment",
+              "text": "<information>\nDoc 1(Title: Ravi Alder) Ravi Alder is from the city of Fenlor.\n</information>\n",
+              "meta": {
+                "query": "Ravi Alder",
+                "doc_ids": [
+                  "2B"
+                ],
+                "scores": [
+                  2
+                ]
+              }
+            },
+            {
+              "kind": "policy_action",
+              "owner": "policy",
+              "text": "<think>Ravi Alder is from Fenlor, so I need Alder's name.</think>\n<answer>Ravi Alder</answer>\n",
+              "meta": {
+                "action_index": 2,
+                "extracted_answer": "Ravi Alder"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "example_id": "reward_eval_3",
+        "correctness": 1.0,
+        "format_valid": true,
+        "search_calls": 2,
+        "termination": "answer",
+        "trajectory": {
+          "terminated": true,
+          "termination_reason": "answer",
+          "full_text": "<|im_start|>system\nYou are Qwen, created by Alibaba Cloud. You are a helpful assistant.<|im_end|>\n<|im_start|>user\nAnswer the given question. You must conduct reasoning inside <think> and </think> first every time you get new information. After reasoning, if you find you lack some knowledge, you can call a search engine by <search> query </search> and it will return the top searched results between <information> and </information>. You can search as many times as you want. If you find no further external knowledge needed, you can directly provide the answer inside <answer> and </answer>, without detailed illustrations. For example, <answer> Beijing </answer>. Question: What city is the inventor of the Jasper harp from?\n<|im_end|>\n<|im_start|>assistant\n<think>I need the inventor of the Jasper harp, then that person's city.</think>\n<search>Jasper harp</search>\n<information>\nDoc 1(Title: Jasper harp) The Jasper harp was invented by Sumi Willow.\n</information>\n<think>The inventor is Sumi Willow. I still need Sumi Willow's city.</think>\n<search>Sumi Willow</search>\n<information>\nDoc 1(Title: Sumi Willow) Sumi Willow is from the city of Gavren.\n</information>\n<think>Sumi Willow is from Gavren, so the answer is Gavren.</think>\n<answer>Gavren</answer>\n",
+          "spans": [
+            {
+              "kind": "prompt",
+              "owner": "prompt",
+              "text": "<|im_start|>system\nYou are Qwen, created by Alibaba Cloud. You are a helpful assistant.<|im_end|>\n<|im_start|>user\nAnswer the given question. You must conduct reasoning inside <think> and </think> first every time you get new information. After reasoning, if you find you lack some knowledge, you can call a search engine by <search> query </search> and it will return the top searched results between <information> and </information>. You can search as many times as you want. If you find no further external knowledge needed, you can directly provide the answer inside <answer> and </answer>, without detailed illustrations. For example, <answer> Beijing </answer>. Question: What city is the inventor of the Jasper harp from?\n<|im_end|>\n<|im_start|>assistant\n",
+              "meta": {}
+            },
+            {
+              "kind": "policy_action",
+              "owner": "policy",
+              "text": "<think>I need the inventor of the Jasper harp, then that person's city.</think>\n<search>Jasper harp</search>\n",
+              "meta": {
+                "action_index": 0
+              }
+            },
+            {
+              "kind": "information",
+              "owner": "environment",
+              "text": "<information>\nDoc 1(Title: Jasper harp) The Jasper harp was invented by Sumi Willow.\n</information>\n",
+              "meta": {
+                "query": "Jasper harp",
+                "doc_ids": [
+                  "3A"
+                ],
+                "scores": [
+                  2
+                ]
+              }
+            },
+            {
+              "kind": "policy_action",
+              "owner": "policy",
+              "text": "<think>The inventor is Sumi Willow. I still need Sumi Willow's city.</think>\n<search>Sumi Willow</search>\n",
+              "meta": {
+                "action_index": 1
+              }
+            },
+            {
+              "kind": "information",
+              "owner": "environment",
+              "text": "<information>\nDoc 1(Title: Sumi Willow) Sumi Willow is from the city of Gavren.\n</information>\n",
+              "meta": {
+                "query": "Sumi Willow",
+                "doc_ids": [
+                  "3B"
+                ],
+                "scores": [
+                  2
+                ]
+              }
+            },
+            {
+              "kind": "policy_action",
+              "owner": "policy",
+              "text": "<think>Sumi Willow is from Gavren, so the answer is Gavren.</think>\n<answer>Gavren</answer>\n",
+              "meta": {
+                "action_index": 2,
+                "extracted_answer": "Gavren"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

@@ -50,10 +50,11 @@ training paths require the repository's ML dependencies and cached checkpoints.
 
 ## Reward-design follow-up
 
-Run the CPU-only scoring demo from the repository root:
+The reward conditions (outcome, outcome+format, outcome+format+retrieval) are
+pinned by a CPU-only case table in `tests/test_format_reward.py`:
 
 ```sh
-PYTHONPATH=search_r1/src .venv/bin/python -m search_r1.reward_demo --output /tmp/search_reward_demo.json
+cd search_r1 && PYTHONPATH=src ../.venv/bin/python -m pytest -v tests/test_format_reward.py
 ```
 
 This compares reward signals on scripted traces; it does not train a model.
